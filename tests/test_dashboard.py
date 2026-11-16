@@ -17,8 +17,9 @@ def test_all_dashboard_pages_and_default_simulation(display):
     app.radio(key="chart_display").set_value(display).run()
     assert app.session_state["simulation"]["summary"]["max_mass_error_nmol"] < 1e-6
     pages = app.radio(key="page").options
-    assert len(pages) == 20
+    assert len(pages) == 21
     live_graphs = {
+        "ASUC clearance lab",
         "Systemic-to-tissue platform",
         "ADME journey",
         "Project overview",

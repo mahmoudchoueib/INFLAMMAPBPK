@@ -18,7 +18,7 @@ See [new research lead](research/discovery_2026-11-11.md) and
 Recreate the screen with `.venv/Scripts/python.exe scripts/research_discovery.py`.
 
 An executable **exploratory** anti-TNF pharmacokinetic research platform with
-baseline, minimal and whole-body PBPK, numerical tests, a 20-page Streamlit
+baseline, minimal and whole-body PBPK, numerical tests, a 21-page Streamlit
 workspace, inference tools and reproducible scientific reports.
 
 The research dashboard opens on a visual **ADME journey** with timeline playback,
@@ -108,7 +108,7 @@ evidence-gap panel, not an invented validation plot.
 
 - `src/inflammappbpk/`: ODEs, transport, FcRn/TMDD, inference, observation models,
   validated scenario inputs and CLI.
-- `dashboard/app.py`: Streamlit/Plotly application with 20 evidence-aware sections.
+- `dashboard/app.py`: Streamlit/Plotly application with 21 evidence-aware sections.
 - The dashboard also includes a user guide, data readiness checks, and PNG graphs
   that work without the interactive chart renderer. A reference graph loads automatically.
 - `configs/`: frozen analysis choices, source pins and control provenance.

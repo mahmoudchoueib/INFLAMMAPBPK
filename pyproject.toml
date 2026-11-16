@@ -43,6 +43,10 @@ line-length = 100
 [tool.ruff.lint]
 select = ["E", "F", "I"]
 
+[tool.ruff.lint.per-file-ignores]
+# Report-writing code holds markdown table rows and sentences as single strings.
+"src/inflammappbpk/asuc/experiments/*.py" = ["E501"]
+
 [tool.coverage.run]
 source = ["inflammappbpk"]
 branch = true

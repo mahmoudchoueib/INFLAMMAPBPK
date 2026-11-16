@@ -6,6 +6,8 @@ Units: clearances L/day, volumes L, time day, doses mg, concentrations ug/mL
 
 from __future__ import annotations
 
+from collections.abc import Sequence
+
 import numpy as np
 
 ArrayLike = float | np.ndarray
@@ -28,10 +30,10 @@ def two_compartment_concentration(
     central_volume: ArrayLike,
     peripheral_volume: ArrayLike,
     intercompartmental_clearance: ArrayLike,
-    dose_times: np.ndarray,
-    dose_amounts: np.ndarray,
+    dose_times: Sequence[float] | np.ndarray,
+    dose_amounts: Sequence[float] | np.ndarray,
     infusion_duration: float,
-    times: np.ndarray,
+    times: Sequence[float] | np.ndarray,
 ) -> np.ndarray:
     """Central concentration (ug/mL) of a linear two-compartment model.
 

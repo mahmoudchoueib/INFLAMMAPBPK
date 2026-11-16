@@ -23,6 +23,7 @@ from inflammappbpk.validation.readiness import (
     optional_inventory,
     source_inventory,
 )
+from inflammappbpk.visualisation.asuc_lab import render_asuc_lab
 from inflammappbpk.visualisation.biologics import render_biologics
 from inflammappbpk.visualisation.platform import render_platform
 from inflammappbpk.visualisation.static import chart_png
@@ -48,6 +49,7 @@ PAGES = [
     "Bayesian uncertainty",
     "Model comparison",
     "Experimental validation",
+    "ASUC clearance lab",
     "Literature and parameter provenance",
     "Data and system status",
     "User guide",
@@ -108,6 +110,11 @@ DESCRIPTIONS = {
         "Tissue exposure: what can we identify?",
         "Test competing tissue mechanisms, explore which assays distinguish them, and "
         "inspect the evidence needed for independent validation.",
+    ),
+    "ASUC clearance lab": (
+        "Is early infliximab clearance a property of the patient or of the method?",
+        "Synthetic virtual patient: compare the true clearance with what the published "
+        "on-treatment estimator and the pre-dose formula return. Not a dosing tool.",
     ),
     "Biologic selection": (
         "Compare UC and Crohn's biologics",
@@ -731,6 +738,8 @@ elif page == "Experimental validation":
         )
     )
     st.json(json_artifact("results/validation/cross_biologic_status.json") or {})
+elif page == "ASUC clearance lab":
+    render_asuc_lab(show_chart)
 elif page == "Literature and parameter provenance":
     tabs = st.tabs(["Controls", "Model parameters", "Datasets", "Literature"])
     with tabs[0]:

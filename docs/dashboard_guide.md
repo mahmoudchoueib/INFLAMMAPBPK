@@ -133,7 +133,7 @@ To repeat the dataset and dashboard audit on Windows:
 .\.venv\Scripts\python.exe -X utf8 scripts/audit_dashboard.py
 ```
 
-It checks all 20 pages in both chart modes and writes
+It checks all 21 pages in both chart modes and writes
 `results/quality/dashboard_audit.json`. It reports missing required files and
 runtime/chart errors. Browser appearance still requires a visual check.
 

@@ -15,7 +15,7 @@ covariate law. `run_scenario` performs dosing conversion with Pint, solves the O
 checks nonnegativity/mass balance, and returns concentrations, raw states, numerical
 metrics and a configuration fingerprint. Undefined occupancy remains missing.
 
-The Streamlit app exposes 20 research sections through a page selector (15 at the
+The Streamlit app exposes 21 research sections through a page selector (15 at the
 11 November milestone; `PAGES` in `dashboard/app.py` is authoritative). Form edits
 are submitted atomically; only successful results replace the displayed snapshot.
 Downloads identify the exact saved configuration. Stored reference analyses are

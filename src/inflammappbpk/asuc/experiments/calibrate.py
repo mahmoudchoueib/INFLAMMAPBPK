@@ -32,6 +32,7 @@ from inflammappbpk.asuc.experiments.common import (
     write_table,
 )
 from inflammappbpk.asuc.observations import faecal_supernatant
+from inflammappbpk.asuc.truth_models import simulate
 from inflammappbpk.asuc.vpop import (
     ALBUMIN_MEAN,
     CRP_MEDIAN,
@@ -40,7 +41,6 @@ from inflammappbpk.asuc.vpop import (
     draw_patients,
     hyperparameter_names,
 )
-from inflammappbpk.asuc.truth_models import simulate
 from inflammappbpk.measurement_design import rank_measurements
 
 SEEDS = {"M0": 11601, "M3": 11603, "M4": 11604}
