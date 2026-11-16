@@ -329,6 +329,7 @@ See scientific_findings.md for the eight-part verdict and exact numerical result
             uncertainty=uncertainty,
             intended_use="not a disease-informed whole-body mechanism estimate",
             human_adalimumab_default="no",
+            evidence_class="fitted here",
         )
         rows.append(row)
     with path.open("w", newline="") as stream:

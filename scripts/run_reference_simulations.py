@@ -12,6 +12,7 @@ import pandas as pd
 
 from inflammappbpk.compartments.baseline import LinearPK, exposure
 from inflammappbpk.fcrn.mechanism import FcRn
+from inflammappbpk.parameters import STATUS_TO_CLASS
 from inflammappbpk.physiology.whole_body import disease_region, illustrative_organs
 from inflammappbpk.simulation.engine import Dose, simulate
 from inflammappbpk.simulation.whole_body import WholeBody
@@ -160,6 +161,7 @@ def record(key, value, unit, status, source):
         uncertainty="not quantified",
         intended_use="numerical exploration only",
         human_adalimumab_default="no",
+        evidence_class=STATUS_TO_CLASS[status],
     )
     rows.append(row)
 

@@ -32,16 +32,28 @@ def summary_predictions(parameters, dose):
     }
 
 
+def development_split(observed, profile):
+    """Rows the fit may see, and the reserved external rows it must never see.
+
+    Matches ``data_split`` in configs/platform_acceptance.json: development is the
+    Kobayashi 150 mg cohort (table S1 aggregates plus the digitised S1 profile);
+    external evaluation is table S2 (NCT02039505 UC, NCT02038920 CD). Near-infusion
+    profile points with unresolved timing are excluded from the objective; the
+    first and third peaks have tabulated anchors.
+    """
+    dev = observed[(observed.table == "S1") & (observed.dose_mg == 150)]
+    dev_profile = profile[(profile.split == "development") & (profile.phase == "ordinary")]
+    external = observed[observed.table == "S2"]
+    return dev, dev_profile, external
+
+
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
     plan_path = ROOT / "configs/platform_acceptance.json"
     plan = json.loads(plan_path.read_text())
     observed = pd.read_csv(ROOT / "data/benchmarks/vedolizumab_japanese_aggregate_pk.csv")
     profile = pd.read_csv(ROOT / "data/benchmarks/vedolizumab_digitised_profiles.csv")
-    dev = observed[(observed.table == "S1") & (observed.dose_mg == 150)]
-    # Exclude unresolved near-infusion timing from the objective. These points
-    # remain available for inspection; first/third peaks have tabulated anchors.
-    dev_profile = profile[(profile.split == "development") & (profile.phase == "ordinary")]
+    dev, dev_profile, _ = development_split(observed, profile)
     reference = model_parameters("vedolizumab")
 
     def unpack(theta):
