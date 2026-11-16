@@ -1,4 +1,14 @@
-# Platform status — updated 12 November 2026
+# Platform status — updated 16 November 2026
+
+**Audit of 16 November 2026 (branch `audit-and-asuc`).** The codebase was reviewed,
+hardened and optimised; details are in [docs/audit/](docs/audit/). 194 tests pass
+(144 before the audit; none removed or weakened), ruff and mypy pass with strict
+typing on the numerical core, and coverage is 83%. Every headline result
+reproduces exactly and **no previously reported number changed**. The dashboard
+has 20 pages. Nothing here is validated against individual human tissue or
+patient data; all tissue-level output is synthetic.
+
+## Systemic-to-tissue platform — status of 12 November 2026
 
 The five-step systemic-to-tissue research milestone is implemented: four sourced
 systemic modules, reserved-study vedolizumab evaluation, measured/simulated plasma
@@ -10,6 +20,9 @@ This update does not establish independent human tissue validation or clinical
 qualification. The historical whole-body milestone below remains a separate model.
 
 ## Historical whole-body milestone — 11 November 2026
+
+*The counts in this section (15 pages, 100 tests, 34 source files) describe the
+state on 11 November and are kept as a record; current counts are given above.*
 
 **Completed executable exploratory platform and reproducibility workflow.
 Disease-informed PBPK superiority is not demonstrated. The work is not ready for
