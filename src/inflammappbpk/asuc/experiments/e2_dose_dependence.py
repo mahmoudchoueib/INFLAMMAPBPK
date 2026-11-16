@@ -147,9 +147,16 @@ def omitted_salvage_scenario(rng: np.random.Generator) -> dict[str, Any]:
     result: dict[str, Any] = {}
     covariates = sample_covariates(n, rng)
     salvage = assign_salvage(n, rng)
+    patients = draw_patients("M0", hyper, covariates, rng)
     for dose in (5.0, 10.0):
         trial = simulate_trial(
-            "M0", hyper, covariates, np.full(n, dose), rng, salvage_mg_kg=salvage
+            "M0",
+            hyper,
+            covariates,
+            np.full(n, dose),
+            rng,
+            salvage_mg_kg=salvage,
+            parameters=patients,
         )
         correct = trial.estimates()["early"]
         omitted = trial.estimates(omit_salvage=True)["early"]
@@ -173,6 +180,81 @@ def omitted_salvage_scenario(rng: np.random.Generator) -> dict[str, Any]:
         "69% of those, assigned independently of pharmacokinetics; truth linear (M0 central values)."
     )
     return result
+
+
+def sample_availability_scenario(rng: np.random.Generator, n: int = 3000) -> dict[str, Any]:
+    """POST HOC (not pre-registered): unequal sample availability between the arms.
+
+    Added after E1 and E2 had been seen, so it is a lead and not a test. Linear
+    truth (M0 central values) and the same virtual patients in both arms. A
+    patient with all four early samples gets the days 1-7 estimate; a patient
+    with only the day-1 and day-3 samples (for example discharged early) gets the
+    two-sample estimate. The share of such patients is varied per arm,
+    independently of pharmacokinetics.
+    """
+    hyper = default_hyperparameters()
+    covariates = sample_covariates(n, rng)
+    salvage = assign_salvage(n, rng)
+    patients = draw_patients("M0", hyper, covariates, rng)
+    estimates: dict[float, tuple[np.ndarray, np.ndarray]] = {}
+    for dose in (5.0, 10.0):
+        trial = simulate_trial(
+            "M0",
+            hyper,
+            covariates,
+            np.full(n, dose),
+            rng,
+            salvage_mg_kg=salvage,
+            parameters=patients,
+        )
+        windows = trial.estimates()
+        estimates[dose] = (windows["early"], windows["day3"])
+    order = rng.permutation(n)
+
+    def arm_median(dose: float, share: float) -> float:
+        four, two = estimates[dose]
+        only_two = np.zeros(n, dtype=bool)
+        only_two[order[: int(round(share * n))]] = True
+        return float(np.nanmedian(np.where(only_two, two, four)))
+
+    shares = np.round(np.linspace(0.0, 1.0, 11), 2)
+    grid = [
+        {
+            "share_two_samples_5": float(low),
+            "share_two_samples_10": float(high),
+            "ratio_10_over_5": arm_median(10.0, high) / arm_median(5.0, low),
+        }
+        for low in shares
+        for high in shares
+    ]
+
+    def smallest_gap(threshold: float) -> float | None:
+        gaps = [
+            g["share_two_samples_10"] - g["share_two_samples_5"]
+            for g in grid
+            if g["ratio_10_over_5"] >= threshold
+        ]
+        return float(min(gaps)) if gaps else None
+
+    return {
+        "status": "post hoc; not pre-registered; a lead for the authors, not a test",
+        "median_estimate_four_samples": {
+            f"{d:g} mg/kg": float(np.nanmedian(estimates[d][0])) for d in (5.0, 10.0)
+        },
+        "median_estimate_two_samples": {
+            f"{d:g} mg/kg": float(np.nanmedian(estimates[d][1])) for d in (5.0, 10.0)
+        },
+        "two_over_four_sample_estimate_5": float(
+            np.nanmedian(estimates[5.0][1]) / np.nanmedian(estimates[5.0][0])
+        ),
+        "largest_ratio_10_over_5": max(g["ratio_10_over_5"] for g in grid),
+        "smallest_share_gap_reaching_1.10": smallest_gap(CLEARANCE_RATIO_MIN),
+        "smallest_share_gap_reaching_observed_1.21": smallest_gap(0.69 / 0.57),
+        "grid": grid,
+        "assumptions": "Linear truth at the central values of the M0 ranges; salvage on day 4 at "
+        "published frequencies with correct dosing records; missing day-5 and day-7 samples "
+        "assigned at random within each arm.",
+    }
 
 
 def run() -> dict[str, Any]:
@@ -254,6 +336,8 @@ def run() -> dict[str, Any]:
         "literature_scale_target_limit_nM": LITERATURE_TARGET_LIMIT * literature_rt0,
         "omitted_salvage_scenario": omitted_salvage_scenario(rng),
     }
+    # Runs last so that the pre-registered results above keep their random stream.
+    summary["post_hoc_sample_availability_scenario"] = sample_availability_scenario(rng)
     write_json(out / "summary.json", summary, config=config, seed=SEED)
     _figure(table, out)
     lines = [
@@ -281,6 +365,20 @@ def run() -> dict[str, Any]:
         f"{summary['omitted_salvage_scenario']['ratio_10_over_5_salvage_omitted']:.2f} with the "
         "salvage dose left out.",
     ]
+    availability = summary["post_hoc_sample_availability_scenario"]
+    gap = availability["smallest_share_gap_reaching_observed_1.21"]
+    lines.append(
+        "- POST HOC (not pre-registered), unequal sample availability under a linear truth: the "
+        "two-sample (days 1 and 3) estimate is "
+        f"{availability['two_over_four_sample_estimate_5']:.2f} times the four-sample estimate; "
+        "if every 10 mg/kg patient and no 5 mg/kg patient had only two samples the 10:5 ratio "
+        f"would be {availability['largest_ratio_10_over_5']:.2f}; the observed 1.21 "
+        + (
+            "is not reached at any split."
+            if gap is None
+            else f"needs a difference in the share of two-sample patients of at least {gap:.1f}."
+        )
+    )
     write_summary(out / "summary.md", "E2 - dose dependence", lines)
     return summary
 
@@ -311,8 +409,9 @@ def _figure(table: pd.DataFrame, out: Any) -> None:
         color=INK,
     )
     axes[0].set_xlabel("Estimated early clearance, 10 : 5 mg/kg")
-    axes[0].set_ylabel("Faecal amount shed on day 1, 10 : 5 mg/kg (capped at 12)")
-    axes[0].legend(frameon=False, fontsize=8, loc="upper left")
+    axes[0].set_ylabel("Faecal level, day 1, 10 : 5 mg/kg (capped at 12)")
+    axes[0].set_xlim(0.85, 1.32)
+    axes[0].legend(frameon=False, fontsize=8, loc="upper right")
     for color, model in zip(
         SERIES, [m for m in ("M2", "M3", "M4") if m in set(table.model)], strict=False
     ):
@@ -324,16 +423,18 @@ def _figure(table: pd.DataFrame, out: Any) -> None:
     axes[1].axvline(value("ASUC_TER_RP0"), color=MUTED, lw=1, ls=":")
     axes[1].annotate(
         "Ternant 0.46 nM",
-        (value("ASUC_TER_RP0"), axes[1].get_ylim()[1]),
-        xytext=(4, -10),
+        (value("ASUC_TER_RP0"), 0.45),
+        xycoords=("data", "axes fraction"),
+        xytext=(4, 0),
         textcoords="offset points",
         fontsize=8,
         color=MUTED,
     )
+    axes[1].set_ylim(top=1.14)
     axes[1].set_xscale("log")
     axes[1].set_xlabel("Colon tissue target baseline (nM)")
     axes[1].set_ylabel("Estimated early clearance, 10 : 5 mg/kg")
-    axes[1].legend(frameon=False, fontsize=8, loc="upper left")
+    axes[1].legend(frameon=False, fontsize=8, loc="lower left")
     save_figure(figure, out / "dose_dependence", "Dose dependence across parameter sets")
 
 

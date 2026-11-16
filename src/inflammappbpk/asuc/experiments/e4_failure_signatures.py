@@ -202,9 +202,14 @@ def run() -> dict[str, Any]:
         error_kw={"ecolor": "#52514e", "elinewidth": 1},
     )
     axis.axvline(0.5, color="#52514e", lw=1, ls="--")
-    for y, v in enumerate(ordered.cv_auroc_mean):
+    for y, (v, sd) in enumerate(zip(ordered.cv_auroc_mean, ordered.cv_auroc_sd, strict=True)):
         axis.annotate(
-            f"{v:.2f}", (v, y), xytext=(6, 0), textcoords="offset points", va="center", fontsize=8
+            f"{v:.2f}",
+            (v + sd, y),
+            xytext=(6, 0),
+            textcoords="offset points",
+            va="center",
+            fontsize=8,
         )
     axis.set_xlim(0.4, 1.0)
     axis.set_xlabel("Cross-validated AUROC: pharmacokinetic vs pharmacodynamic failure")

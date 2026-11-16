@@ -48,7 +48,9 @@ def main() -> None:
     )
     arguments = parser.parse_args()
     print(f"Registry rows mirrored: {sync_registry()}", flush=True)
-    timings = {}
+    timing_file = ROOT / "results/asuc/timings.json"
+    # Keep the timings of steps that are not rerun (the calibration takes ~45 min).
+    timings = json.loads(timing_file.read_text()) if timing_file.exists() else {}
     for name in arguments.only or list(STEPS):
         start = perf_counter()
         STEPS[name]()
@@ -61,7 +63,7 @@ def main() -> None:
             source = ROOT / "results/asuc" / (stem + suffix)
             if source.exists():
                 shutil.copyfile(source, target / (Path(stem).name + suffix))
-    (ROOT / "results/asuc/timings.json").write_text(json.dumps(timings, indent=2) + "\n")
+    timing_file.write_text(json.dumps(timings, indent=2) + "\n")
 
 
 if __name__ == "__main__":

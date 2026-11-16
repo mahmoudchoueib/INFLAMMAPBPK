@@ -6,6 +6,7 @@ parameter sets used by E3, E4 and the measurement ranking.
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -164,6 +165,49 @@ def rank_additional_measurements(curves: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(rows).sort_values("rank_variance_explained", ascending=False)
 
 
+def posterior_figure(frames: dict[str, pd.DataFrame], out: Path) -> None:
+    """Prior draws and accepted sets of the population-median true clearance, per model."""
+    published = float(targets().loc["T09", "value"])
+    figure, axes = new_figure(10.0, 3.8, ncols=len(frames))
+    for axis, color, (model_id, frame) in zip(axes, SERIES, frames.items(), strict=False):
+        accepted = frame[frame.accepted]
+        axis.hist(
+            frame.true_cl_median,
+            bins=30,
+            color=MUTED,
+            alpha=0.35,
+            density=True,
+            label="prior draws",
+        )
+        axis.hist(
+            accepted.true_cl_median,
+            bins=20,
+            color=color,
+            alpha=0.85,
+            density=True,
+            label="accepted",
+        )
+        axis.axvline(published, color=INK, lw=1, ls="--")
+        axis.set_ylim(0, axis.get_ylim()[1] * 1.3)
+        axis.annotate(
+            f"published day-3\nestimate {published:g}",
+            (published, axis.get_ylim()[1]),
+            xytext=(4, -24),
+            textcoords="offset points",
+            fontsize=7,
+            color=INK,
+        )
+        axis.set_title(model_id, fontsize=9, color=MUTED, loc="left")
+        axis.set_xlabel("True clearance, population median (L/day)")
+        axis.legend(frameon=False, fontsize=7, loc="center right")
+    axes[0].set_ylabel("Density")
+    save_figure(
+        figure,
+        out / "true_clearance_posterior",
+        "True clearance compatible with the aggregate targets",
+    )
+
+
 def run() -> dict[str, Any]:
     """Run the calibration for M0, M3 and M4; write results/asuc/calibration."""
     out = output_dir("calibration")
@@ -175,8 +219,8 @@ def run() -> dict[str, Any]:
     }
     obs = targets()
     summary: dict[str, Any] = {"experiment": "B5 calibration by ABC rejection", "models": {}}
-    figure, axes = new_figure(10.0, 3.8, ncols=3)
-    for color, (model_id, seed) in zip(SERIES, SEEDS.items(), strict=True):
+    frames: dict[str, pd.DataFrame] = {}
+    for model_id, seed in SEEDS.items():
         frame = abc_rejection(model_id, DRAWS[model_id], seed)
         write_table(out / f"abc_{model_id}.csv", frame, config=config, seed=seed)
         accepted = frame[frame.accepted]
@@ -228,41 +272,8 @@ def run() -> dict[str, Any]:
             )
             entry["measurement_ranking"] = ranking.to_dict("records")
         summary["models"][model_id] = entry
-        axis = axes[list(SEEDS).index(model_id)]
-        axis.hist(
-            frame.true_cl_median,
-            bins=30,
-            color=MUTED,
-            alpha=0.35,
-            density=True,
-            label="prior draws",
-        )
-        axis.hist(
-            accepted.true_cl_median,
-            bins=20,
-            color=color,
-            alpha=0.85,
-            density=True,
-            label="accepted",
-        )
-        axis.axvline(float(obs.loc["T09", "value"]), color=INK, lw=1, ls="--")
-        axis.annotate(
-            "published day-3\nestimate 0.72",
-            (float(obs.loc["T09", "value"]), axis.get_ylim()[1]),
-            xytext=(4, -22),
-            textcoords="offset points",
-            fontsize=7,
-            color=INK,
-        )
-        axis.set_title(model_id, fontsize=9, color=MUTED, loc="left")
-        axis.set_xlabel("True clearance, population median (L/day)")
-        axis.legend(frameon=False, fontsize=7, loc="upper right")
-    axes[0].set_ylabel("Density")
-    save_figure(
-        figure,
-        out / "true_clearance_posterior",
-        "True clearance compatible with the aggregate targets",
-    )
+        frames[model_id] = frame
+    posterior_figure(frames, out)
     write_json(out / "summary.json", summary, config=config, seed=SEEDS)
     lines = []
     for model_id, entry in summary["models"].items():

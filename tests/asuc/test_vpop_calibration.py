@@ -84,6 +84,21 @@ def test_virtual_trial_structure_and_omitted_salvage():
     assert leaky.predose().shape == (n,)
 
 
+def test_post_hoc_sample_availability_scenario_is_labelled_and_consistent():
+    from inflammappbpk.asuc.experiments.e2_dose_dependence import sample_availability_scenario
+
+    result = sample_availability_scenario(np.random.default_rng(6), n=300)
+    assert result["status"].startswith("post hoc")
+    grid = pd.DataFrame(result["grid"])
+    assert len(grid) == 121
+    # Equal availability in both arms of a linear truth: no dose effect to speak of.
+    equal = grid[grid.share_two_samples_5 == grid.share_two_samples_10]
+    assert (equal.ratio_10_over_5 - 1.0).abs().max() < 0.08
+    # The largest ratio is the one where only the 10 mg/kg arm lacks late samples.
+    corner = grid[(grid.share_two_samples_5 == 0.0) & (grid.share_two_samples_10 == 1.0)]
+    assert corner.ratio_10_over_5.iloc[0] == pytest.approx(result["largest_ratio_10_over_5"])
+
+
 def test_population_statistics_and_small_abc_run(monkeypatch):
     monkeypatch.setattr(calibration, "ARM_SIZES", {5.0: 30, 10.0: 15})
     monkeypatch.setattr(calibration, "BATCH", 10)
