@@ -65,3 +65,5 @@ ASUC_K_INFL,inflammation response rate,0.3,0.05,1.5,1/day,hypothesis,no direct m
 ASUC_F_TNF,TNF-driven fraction of inflammation,0.7,0.0,1.0,dimensionless,hypothesis,concept from Con 2026 p.6-7 (propensity to respond),,M4
 ASUC_THETA_CL,inflammation effect on proteolytic clearance,0.5,0.0,2.0,dimensionless,hypothesis,CL(I) = CL0 x (1 + theta x I) / (1 + theta),,M4
 ASUC_PHI_TNF,inflammation feedback on tissue TNF production,0.5,0.0,1.0,dimensionless,hypothesis,ksyn(I) = ksyn0 x (1 - phi + phi x I),,M4
+ASUC_E4_CRP_EXP,exponent linking CRP to the inflammation state,1.0,,,dimensionless,assumed,no source: CRP(t) = CRP0 x I(t)^exponent,exploratory E4 only,added after the protocol; covered by its statement that CRP and albumin are simple assumed functions of I(t)
+ASUC_E4_ALB_GAIN,albumin recovery when inflammation resolves fully,8.0,,,g/L,assumed,no source: albumin(t) = albumin0 + gain x (1 - I(t)),exploratory E4 only,added after the protocol
