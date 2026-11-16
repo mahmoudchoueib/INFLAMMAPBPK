@@ -1,0 +1,139 @@
+{
+  "classification": "UNCALIBRATED EXPLORATORY; NOT VALIDATED",
+  "models": {
+    "reference_exploratory": {
+      "Cmax_nmol_L": 132.54678994651812,
+      "Tmax_h": 1296.0,
+      "AUC_nmol_h_L": 118194.98979991203,
+      "wall_seconds": 0.5954291999951238,
+      "nfev": 2165,
+      "max_mass_residual_nmol": 4.770299710799009e-10,
+      "minimum_state_nmol": 0.0,
+      "fcrn": {
+        "uptake": 0.001,
+        "association": 1.0,
+        "dissociation": 1.0,
+        "receptor": 1.0,
+        "recycling": 0.2,
+        "degradation": 0.5,
+        "endogenous_igg": 0.0,
+        "endogenous_kd": 1000.0
+      },
+      "soluble": {},
+      "membrane": {}
+    },
+    "colon_hypothesis": {
+      "Cmax_nmol_L": 125.66473036805317,
+      "Tmax_h": 1260.0,
+      "AUC_nmol_h_L": 113010.90260175517,
+      "wall_seconds": 0.787687799995183,
+      "nfev": 2637,
+      "max_mass_residual_nmol": 8.662937034387141e-10,
+      "minimum_state_nmol": 0.0,
+      "fcrn": {
+        "uptake": 0.001,
+        "association": 1.0,
+        "dissociation": 1.0,
+        "receptor": 1.0,
+        "recycling": 0.2,
+        "degradation": 0.5,
+        "endogenous_igg": 0.0,
+        "endogenous_kd": 1000.0
+      },
+      "soluble": {
+        "colon": {
+          "baseline": 0.2,
+          "turnover": 0.1,
+          "association": 0.1,
+          "dissociation": 0.1,
+          "complex_loss": 0.1
+        }
+      },
+      "membrane": {
+        "colon": {
+          "baseline": 0.1,
+          "turnover": 0.1,
+          "association": 0.1,
+          "dissociation": 0.1,
+          "complex_loss": 0.3
+        }
+      }
+    },
+    "no_recycling": {
+      "Cmax_nmol_L": 76.14150456680831,
+      "Tmax_h": 1116.0,
+      "AUC_nmol_h_L": 78474.72086357456,
+      "wall_seconds": 1.6671544000055292,
+      "nfev": 3623,
+      "max_mass_residual_nmol": 3.985860530519858e-10,
+      "minimum_state_nmol": 0.0,
+      "fcrn": {
+        "uptake": 0.001,
+        "association": 1.0,
+        "dissociation": 1.0,
+        "receptor": 1.0,
+        "recycling": 0,
+        "degradation": 0.5,
+        "endogenous_igg": 0.0,
+        "endogenous_kd": 1000.0
+      },
+      "soluble": {},
+      "membrane": {}
+    },
+    "target_only_hypothesis": {
+      "Cmax_nmol_L": 127.62505289602555,
+      "Tmax_h": 1260.0,
+      "AUC_nmol_h_L": 114810.91450397948,
+      "wall_seconds": 0.7248622000042815,
+      "nfev": 2545,
+      "max_mass_residual_nmol": 3.6834535421803594e-10,
+      "minimum_state_nmol": 0.0,
+      "fcrn": {
+        "uptake": 0.001,
+        "association": 1.0,
+        "dissociation": 1.0,
+        "receptor": 1.0,
+        "recycling": 0.2,
+        "degradation": 0.5,
+        "endogenous_igg": 0.0,
+        "endogenous_kd": 1000.0
+      },
+      "soluble": {
+        "colon": {
+          "baseline": 0.2,
+          "turnover": 0.1,
+          "association": 0.1,
+          "dissociation": 0.1,
+          "complex_loss": 0.1
+        }
+      },
+      "membrane": {
+        "colon": {
+          "baseline": 0.1,
+          "turnover": 0.1,
+          "association": 0.1,
+          "dissociation": 0.1,
+          "complex_loss": 0.3
+        }
+      }
+    }
+  },
+  "linear_reference": {
+    "clearance_L_h": 0.013,
+    "Vss_L": 5.5,
+    "terminal_iv_half_life_h": 293.25457639074614,
+    "Cmax_nmol_L": 45.19158011984601,
+    "Tmax_h": 448.0,
+    "AUC_nmol_h_L": 51482.13046475612
+  },
+  "solver_benchmark": {
+    "BDF": {
+      "seconds": 0.23325959999783663,
+      "nfev": 1015
+    },
+    "Radau": {
+      "seconds": 0.5677304999990156,
+      "nfev": 2927
+    }
+  }
+}

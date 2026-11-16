@@ -1,0 +1,9 @@
+{
+  "mean_log_error_improvement": 0.5038833921029977,
+  "ci95": [
+    0.4650736714828134,
+    0.5317240821463559
+  ],
+  "independent_clusters": 4,
+  "estimand": "equal-cluster-weight paired log MAE reduction"
+}

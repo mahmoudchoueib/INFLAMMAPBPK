@@ -1,0 +1,318 @@
+[
+  {
+    "id": "01_whole_body_architecture",
+    "classification": "Implemented architecture schematic; numerical model, not anatomical validation",
+    "data_sources": [
+      "src/inflammappbpk/simulation/whole_body.py"
+    ],
+    "exports": [
+      {
+        "path": "results\\figures\\01_whole_body_architecture.png",
+        "sha256": "f66244d226fe9a55554bc8bdace02e05fb4759d28ac905b4d4710c2ddad1fcfe"
+      },
+      {
+        "path": "results\\figures\\01_whole_body_architecture.svg",
+        "sha256": "5fb749c5eb387acecf4436511e577df5c6f91ed773bedf00a58e7bdbfd7a0b7b"
+      },
+      {
+        "path": "results\\figures\\01_whole_body_architecture.pdf",
+        "sha256": "5f0d29e2dd3ba5e439e9d6dcf793ebd54e37953b559c677686b74c2ab3462e32"
+      }
+    ]
+  },
+  {
+    "id": "02_intestinal_submodel",
+    "classification": "Hypothesis-generating regional model schematic",
+    "data_sources": [
+      "docs/intestinal_disease_model.md"
+    ],
+    "exports": [
+      {
+        "path": "results\\figures\\02_intestinal_submodel.png",
+        "sha256": "fc82d01fa956626b2979680c821ae4e55790333ba2d7f43d33625382ad4393d5"
+      },
+      {
+        "path": "results\\figures\\02_intestinal_submodel.svg",
+        "sha256": "07ccb96317f6586dcf3a49fc43ec01efe9f840bcbf7cbe3c4f5992977255906e"
+      },
+      {
+        "path": "results\\figures\\02_intestinal_submodel.pdf",
+        "sha256": "5f72e96061520ce94ea42ed90875171bc01908bbef359a42875e2917e450a6e9"
+      }
+    ]
+  },
+  {
+    "id": "03_fcrn_recycling",
+    "classification": "Implemented reduced mechanism; human rates are not calibrated",
+    "data_sources": [
+      "docs/fcrn_mechanism.md"
+    ],
+    "exports": [
+      {
+        "path": "results\\figures\\03_fcrn_recycling.png",
+        "sha256": "b136dbdcffab43d9c780dd95635141071d5ae1a5b5169b5c3ffb469f857b110e"
+      },
+      {
+        "path": "results\\figures\\03_fcrn_recycling.svg",
+        "sha256": "fb066b67a390bdaf39f388b7a6989abc5db55ee76a6edc4e35ac1f53ca6f9883"
+      },
+      {
+        "path": "results\\figures\\03_fcrn_recycling.pdf",
+        "sha256": "5ad490a0b74778ca284e20736762777f92556aa1a9df9e90490f0640a50e1efb"
+      }
+    ]
+  },
+  {
+    "id": "04_tnf_tmdd",
+    "classification": "Implemented effective-binding schematic, uncalibrated target kinetics",
+    "data_sources": [
+      "docs/tmdd_mechanism.md"
+    ],
+    "exports": [
+      {
+        "path": "results\\figures\\04_tnf_tmdd.png",
+        "sha256": "402135899dc93fb3ed2a19ff3a0858c88ec546c49fcb0212f5218a1818f5f3ba"
+      },
+      {
+        "path": "results\\figures\\04_tnf_tmdd.svg",
+        "sha256": "5e6f7e2f50013064d14818b8d619395bae1134b0b48126af0e16dd32e9e3d934"
+      },
+      {
+        "path": "results\\figures\\04_tnf_tmdd.pdf",
+        "sha256": "26b5afbe929e5d276330aec1eebdf1692d898c8c9821f36052a0ac723fa61cc7"
+      }
+    ]
+  },
+  {
+    "id": "05_adalimumab_plasma_pk",
+    "classification": "Aggregate-parameter model curve; no observed time-course validation",
+    "data_sources": [
+      "results/calibration/human_apparent_pk.json"
+    ],
+    "exports": [
+      {
+        "path": "results\\figures\\05_adalimumab_plasma_pk.png",
+        "sha256": "5fc91329cdd53be02f8d3e831897fe719bcdbbac359258a77bb43b5482bd7c1c"
+      },
+      {
+        "path": "results\\figures\\05_adalimumab_plasma_pk.svg",
+        "sha256": "5b4e922f9efab082a1e6acbb391a50482987fdc5a4b2091e47c14410da72e96b"
+      },
+      {
+        "path": "results\\figures\\05_adalimumab_plasma_pk.pdf",
+        "sha256": "d47bdb55ed8ac8ccac3cd7e41ca30b91836affa9665b20f9f862c5d8f59b3bf7"
+      }
+    ]
+  },
+  {
+    "id": "06_intestinal_exposure",
+    "classification": "Uncalibrated exploratory whole-body simulation",
+    "data_sources": [
+      "Scenario defaults, configs/dashboard_control_provenance.json"
+    ],
+    "exports": [
+      {
+        "path": "results\\figures\\06_intestinal_exposure.png",
+        "sha256": "7927d91dc9f7ae09617c70919659cbe8deb0f193e944c63253d97049d97918c0"
+      },
+      {
+        "path": "results\\figures\\06_intestinal_exposure.svg",
+        "sha256": "3bfee34b1b615fef8cd339808b958c8ff657f6b730c126bd1ec69bb23f7873ef"
+      },
+      {
+        "path": "results\\figures\\06_intestinal_exposure.pdf",
+        "sha256": "eb7c750cda242c382c38ec5ec57c4b4081060d8b9c935c63a3381170af7b824c"
+      }
+    ]
+  },
+  {
+    "id": "07_regional_transport_hypothesis",
+    "classification": "Not observed inflamed/non-inflamed tissue; only PS differs",
+    "data_sources": [
+      "Scenario default; regional_hypothesis permeability=3"
+    ],
+    "exports": [
+      {
+        "path": "results\\figures\\07_regional_transport_hypothesis.png",
+        "sha256": "b832f6460ebdef2d82effb44a66a6bf1951cffc945b536f7ddb613df1cb614ab"
+      },
+      {
+        "path": "results\\figures\\07_regional_transport_hypothesis.svg",
+        "sha256": "16ca87d8898b2321378af09663c0fa06f115b00c14e90a4a8d3a66a5f5af8867"
+      },
+      {
+        "path": "results\\figures\\07_regional_transport_hypothesis.pdf",
+        "sha256": "9bfc2e66e8b07287dadb5f31d6a9048e8128074f50e4e8b01396a54274ace108"
+      }
+    ]
+  },
+  {
+    "id": "08_conventional_and_disease_models",
+    "classification": "Synthetic comparison; identical one-gain calibration budgets",
+    "data_sources": [
+      "results/experiments/synthetic_heldout_predictions.csv"
+    ],
+    "exports": [
+      {
+        "path": "results\\figures\\08_conventional_and_disease_models.png",
+        "sha256": "6a2f9e274ee845f3b05848fc320ca5533c4552e5432d670324598fa2cb877cf5"
+      },
+      {
+        "path": "results\\figures\\08_conventional_and_disease_models.svg",
+        "sha256": "7ba72b866c893f2b2e57e42a8d1f3a37cfe4fba5e570f36b050b89c36d08384b"
+      },
+      {
+        "path": "results\\figures\\08_conventional_and_disease_models.pdf",
+        "sha256": "24ed1592f36a2875cbcdfee5202af97457799267efab18e15200c61bb2433a49"
+      }
+    ]
+  },
+  {
+    "id": "09_observed_vs_predicted",
+    "classification": "In-sample aggregate mouse fit; not independent human validation",
+    "data_sources": [
+      "results/calibration/mouse_terminal_fit.csv"
+    ],
+    "exports": [
+      {
+        "path": "results\\figures\\09_observed_vs_predicted.png",
+        "sha256": "49d296da0552bef2a19fe9add59edf607be7f7ddc415da13aac2fa957bcba869"
+      },
+      {
+        "path": "results\\figures\\09_observed_vs_predicted.svg",
+        "sha256": "4451f97b356d89e004d9412440251b906850d071aea4b580e531dfb6bf81be67"
+      },
+      {
+        "path": "results\\figures\\09_observed_vs_predicted.pdf",
+        "sha256": "49b623fb6b454306b70991fd0fa4493a8e03ba34dcc7d3c17a00018bf86bd100"
+      }
+    ]
+  },
+  {
+    "id": "10_parameter_sensitivity",
+    "classification": "Hypothetical ranges, N=128; confidence bands and convergence caveats retained",
+    "data_sources": [
+      "results/sensitivity/sobol_rankings.csv"
+    ],
+    "exports": [
+      {
+        "path": "results\\figures\\10_parameter_sensitivity.png",
+        "sha256": "79bd7a5ccdc190e51b6be4eba37a99f572f5b01d402caa3bb861ee0e206cf164"
+      },
+      {
+        "path": "results\\figures\\10_parameter_sensitivity.svg",
+        "sha256": "b05a7c9d4038819af51d40b0c82dbcbec26d9429d7566630e8c16998a4d5eb04"
+      },
+      {
+        "path": "results\\figures\\10_parameter_sensitivity.pdf",
+        "sha256": "6d136e8ead5a9ee06258b8e393d4aaf334387a34004b784cbabf0e35fadd1d33"
+      }
+    ]
+  },
+  {
+    "id": "11_identifiability",
+    "classification": "Asymptotic profile threshold qualified for n=5; SVD rank is tolerance-dependent",
+    "data_sources": [
+      "results/identifiability/mouse_terminal_profile.json",
+      "results/identifiability/whole_body_sensitivity_rank.json"
+    ],
+    "exports": [
+      {
+        "path": "results\\figures\\11_identifiability.png",
+        "sha256": "21f987340afaa2389d98d8ca56181923ff15a1da0f2e206da2930863f3998527"
+      },
+      {
+        "path": "results\\figures\\11_identifiability.svg",
+        "sha256": "4e622b96f62cbceed1d9122a1c2eab0f3cabec2c0a1111b8d8dd52159194b42e"
+      },
+      {
+        "path": "results\\figures\\11_identifiability.pdf",
+        "sha256": "e325757e60601c360faed9bd1c1920efda3877f89837b3e0fcf06e90eef5f3b1"
+      }
+    ]
+  },
+  {
+    "id": "12_bayesian_posteriors",
+    "classification": "Conditional on five aggregate mouse points and stated priors; not human PBPK",
+    "data_sources": [
+      "results/bayesian/primary_draws.npz"
+    ],
+    "exports": [
+      {
+        "path": "results\\figures\\12_bayesian_posteriors.png",
+        "sha256": "6c5b9c6f0159489987451fe3420aa8cdaf3d1a50bac7f4f266f7877adb971ffc"
+      },
+      {
+        "path": "results\\figures\\12_bayesian_posteriors.svg",
+        "sha256": "6749cbcb779d1e02d649934e698ca872db18cb4969a3cb8be2033251142b09d2"
+      },
+      {
+        "path": "results\\figures\\12_bayesian_posteriors.pdf",
+        "sha256": "adbb91b18a1eb153be309e6ec2fe19278b63de58102d03b6234cd99e77e73b73"
+      }
+    ]
+  },
+  {
+    "id": "13_predictive_uncertainty",
+    "classification": "Training-data PPC; not clinical prediction interval or external coverage",
+    "data_sources": [
+      "results/bayesian/posterior_predictive.csv"
+    ],
+    "exports": [
+      {
+        "path": "results\\figures\\13_predictive_uncertainty.png",
+        "sha256": "95ae00f589e0cb90d0240a43158e4af8d9ab1933ff08175a928f31ac1eeaea10"
+      },
+      {
+        "path": "results\\figures\\13_predictive_uncertainty.svg",
+        "sha256": "93851e08ed27db9106785be172050fc9900fbab4f9156511ab084305ca4205d9"
+      },
+      {
+        "path": "results\\figures\\13_predictive_uncertainty.pdf",
+        "sha256": "2c11331bd19547a2ae95c54733fffd725926e8cc602f84caf4dbf7e99852bc51"
+      }
+    ]
+  },
+  {
+    "id": "14_infliximab_evidence_gap",
+    "classification": "Evidence-gap panel, not a fabricated validation curve",
+    "data_sources": [
+      "results/validation/cross_biologic_status.json"
+    ],
+    "exports": [
+      {
+        "path": "results\\figures\\14_infliximab_evidence_gap.png",
+        "sha256": "b6c99fa20eb841ff7880f0cbc3868569b1a2681cc4962e3f78da0cd2c8506f44"
+      },
+      {
+        "path": "results\\figures\\14_infliximab_evidence_gap.svg",
+        "sha256": "2bb7698505540d1d38cb3a74cf0d8a67c45da86f74db04e8a68baf7ea2a6c926"
+      },
+      {
+        "path": "results\\figures\\14_infliximab_evidence_gap.pdf",
+        "sha256": "b9acca3d88426e27f70cbeb18569bce8c0c9457824dec19e8125ba6bfa2428fd"
+      }
+    ]
+  },
+  {
+    "id": "15_mechanism_ablation",
+    "classification": "Synthetic generating-model dependence; all plasma and tissue endpoints retained",
+    "data_sources": [
+      "results/experiments/synthetic_A_to_E_comparison.csv"
+    ],
+    "exports": [
+      {
+        "path": "results\\figures\\15_mechanism_ablation.png",
+        "sha256": "bb5c1946fe17ea565501a36f1be687efa5ef458d9ba5f83a1f9bce7d464e39a8"
+      },
+      {
+        "path": "results\\figures\\15_mechanism_ablation.svg",
+        "sha256": "cb92ad24eed908a87df5499dfca1c6f659627853341ea45579ab07e2dde75d09"
+      },
+      {
+        "path": "results\\figures\\15_mechanism_ablation.pdf",
+        "sha256": "489c05379dbbc54fc8668a09a3cfb29b973e3543dded0b50d077db892f0d3220"
+      }
+    ]
+  }
+]

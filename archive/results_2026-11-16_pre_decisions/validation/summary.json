@@ -1,0 +1,16 @@
+{
+  "scope": "healthy-arm aggregate summaries; one held-out trial",
+  "fitted_CL_over_F_L_h": 0.019766332302683813,
+  "fitted_V_over_F_L": 9.743665238958219,
+  "endpoint_relative_errors_percent": {
+    "AUC_inf": -20.1403709550118,
+    "Cmax": -15.463376214229353,
+    "AUC_0_336": -12.440792361705455
+  },
+  "independent_trial_count": 1,
+  "raw_concentration_time_records": 0,
+  "independent_tissue_observations": 0,
+  "clinical_predictive_intervals": null,
+  "derived_holdout_CL_over_F_L_h": 0.01578531965272297,
+  "derived_CL_note": "Dose/AUC_inf repeats the AUC endpoint; not an extra independent observation"
+}

@@ -27,6 +27,8 @@ from inflammappbpk.tissue_exposure import TissueParameters
 
 #: Largest tolerated negative state (mg or ug/mL equivalent) before an error is raised.
 NEGATIVE_STATE_TOLERANCE = 1e-6
+#: Largest solver step (day) in segments whose samples are interpolated (see _step_cap).
+INTERPOLATION_STEP_CAP = 0.25
 #: Default relative mass-balance tolerance (configs/platform_acceptance.json, numerics).
 MASS_BALANCE_RTOL = 1e-6
 
@@ -257,7 +259,7 @@ def simulate_pk(
             )
 
         # The continuous interpolant is only built when a sample falls strictly
-        # inside this segment; step selection does not depend on it.
+        # inside this segment; the step is then capped (see _step_cap).
         inside = (t > start) & (t < end)
         solution = solve_ivp(
             rhs,
@@ -267,6 +269,7 @@ def simulate_pk(
             rtol=rtol,
             atol=atol,
             dense_output=bool(inside.any()),
+            max_step=_step_cap(t[inside], start, end),
         )
         if not solution.success:
             raise RuntimeError(solution.message)
@@ -276,6 +279,22 @@ def simulate_pk(
         y = solution.y[:, -1]
     _check_output(output, written)
     return _frame(output, t, p, tissue, balance_rtol)
+
+
+def _step_cap(samples: np.ndarray, start: float, end: float) -> float:
+    """Largest solver step (day) for a segment with interior samples.
+
+    Interior values come from the continuous interpolant, whose error grows steeply
+    with step size and is not controlled by rtol (about 1e-6 relative at the
+    uncapped one-to-two-day steps these models allow). Capping the step at
+    ``INTERPOLATION_STEP_CAP`` days, or the median sample spacing if smaller, keeps
+    interpolated values within about 1e-10 relative of a tight-tolerance solve
+    (tests/test_numerics.py). Segments without interior samples are not capped.
+    """
+    if not len(samples):
+        return float(np.inf)
+    spacing = float(np.median(np.diff(np.r_[start, samples, end])))
+    return max(min(spacing, INTERPOLATION_STEP_CAP), (end - start) / 20000.0)
 
 
 def _check_output(output: np.ndarray, written: np.ndarray) -> None:
@@ -447,6 +466,7 @@ def simulate_pk_batch(
             rtol=rtol,
             atol=atol,
             dense_output=bool(inside.any()),
+            max_step=_step_cap(t[inside], start, end),
         )
         if not solution.success:
             raise RuntimeError(solution.message)

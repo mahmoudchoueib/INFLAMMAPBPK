@@ -121,3 +121,22 @@
   regenerated files match the archived ones exactly in every shared numeric field;
   new files only add per-pathway elimination columns, seeds and `*.meta.json`
   run metadata. The 6 MB candidate-trajectory CSV is kept on disk but not tracked.
+- 2026-11-16, author decisions after the Part A summary ("go ahead with all the
+  decisions"), applied on `audit-and-asuc`:
+  1. Clean install: accepted as an open item; no further environment builds on this
+     machine (five bugchecks). To be verified on another machine, WSL2 or CI.
+  2. Interior-sample accuracy: `systemic.py` now caps the solver step at 0.25 day
+     wherever samples are interpolated. Recorded trajectories move in the 7th-8th
+     significant digit; the equivalence-family biopsy difference changes from
+     1.96e-07 (interpolation noise) to 9.9e-14 ug/mL. No headline number changes at
+     reported precision. The five-step audit uses the batched ensemble again.
+  3. Whole-body model: cumulative elimination is tracked per pathway
+     (`eliminated.<pathway>`); the total is unchanged. Whole-body outputs move by
+     at most 1.2e-8 relative.
+  4. The surrogate validation gate (p95 <= 0.04, max <= 0.12) is recorded in
+     `configs/platform_acceptance.json`; values unchanged, plan hash changes.
+  5. Literature values of the four systemic models remain unchecked against their
+     source tables: those papers are not in `references/`.
+  All results as they stood before these changes are kept in
+  `archive/results_2026-11-16_pre_decisions/` (and the 12 November platform
+  results in `archive/results_platform_2026-11-12/`).

@@ -1,0 +1,11 @@
+classification,truth,model,fitted_parameter_count,gain,calibration_AICc,heldout_plasma_mae_log,heldout_free_colon_mae_log,observation_note
+SYNTHETIC_NOT_CLINICAL,C_standard,A_compartmental,1,1.113371068561944,182.12742531633947,0.3710825817141966,,A/B have no colon-specific measurement operator
+SYNTHETIC_NOT_CLINICAL,C_standard,B_minimal,1,1.3192114169007352,154.832960118477,0.34174259941024865,,A/B have no colon-specific measurement operator
+SYNTHETIC_NOT_CLINICAL,C_standard,C_standard,1,1.0164498515195057,33.16061540320109,0.07311977853100453,0.10287542083905657,A/B have no colon-specific measurement operator
+SYNTHETIC_NOT_CLINICAL,C_standard,D_disease,1,1.028184840966801,33.19799731606625,0.07315726145718955,0.6574169988169241,A/B have no colon-specific measurement operator
+SYNTHETIC_NOT_CLINICAL,C_standard,E_disease_target,1,1.048089128959583,34.2959492823213,0.0762664502857898,0.46087336905412635,A/B have no colon-specific measurement operator
+SYNTHETIC_NOT_CLINICAL,D_disease,A_compartmental,1,1.1188039589421193,121.71594248298784,0.37895656892981144,,A/B have no colon-specific measurement operator
+SYNTHETIC_NOT_CLINICAL,D_disease,B_minimal,1,1.3256487415435916,98.97853664226683,0.3486388987578631,,A/B have no colon-specific measurement operator
+SYNTHETIC_NOT_CLINICAL,D_disease,C_standard,1,1.0214097977370624,34.04263477318523,0.08168990211306253,0.5841588841691054,A/B have no colon-specific measurement operator
+SYNTHETIC_NOT_CLINICAL,D_disease,D_disease,1,1.033202050133863,34.23563741325704,0.08206427675302964,0.0802754920661077,A/B have no colon-specific measurement operator
+SYNTHETIC_NOT_CLINICAL,D_disease,E_disease_target,1,1.0532034646083848,32.86094530595891,0.08526120613739943,0.1869062743775999,A/B have no colon-specific measurement operator

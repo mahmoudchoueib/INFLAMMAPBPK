@@ -1,0 +1,11 @@
+{
+  "clearance_L_h": 0.015,
+  "Vss_L": 3.0,
+  "terminal_iv_half_life_h": 138.62943611198907,
+  "Cmax_nmol_L": 33.333333333333336,
+  "Tmax_h": 0.0,
+  "AUC_nmol_h_L": 1422.481043788651,
+  "classification": "reference linear model; generic parameters",
+  "route": "iv",
+  "dose_nmol": 100.0
+}

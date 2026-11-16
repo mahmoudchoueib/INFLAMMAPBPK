@@ -1,0 +1,16 @@
+{
+  "biologic": "infliximab",
+  "independent_plasma_validation_studies": 0,
+  "independent_tissue_observations": 0,
+  "status": "not validated",
+  "required": [
+    "matched dosing/sample histories",
+    "drug-specific binding/FcRn parameters or uncertainty",
+    "immunogenicity and population covariates",
+    "IV dose and body-weight records",
+    "assay-consistent independent observations"
+  ],
+  "source_attempt": "EMA Remicade product-information request returned HTTP 429; no retry loop",
+  "shared_physiology": "can be retained only after external physiological parameterisation",
+  "prohibition": "No transfer of adalimumab SC absorption parameters or generic IgG rates as validated infliximab kinetics"
+}

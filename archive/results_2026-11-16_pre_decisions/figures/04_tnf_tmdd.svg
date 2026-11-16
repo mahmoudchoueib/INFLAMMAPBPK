@@ -1,0 +1,231 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="720pt" height="396pt" viewBox="0 0 720 396" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 396 
+L 720 396 
+L 720 0 
+L 0 0 
+z
+" style="fill: #ffffff"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 57.36 127.328318 
+L 162.12 127.328318 
+Q 170.85 127.328318 170.85 122.314379 
+L 170.85 85.545496 
+Q 170.85 80.531557 162.12 80.531557 
+L 57.36 80.531557 
+Q 48.63 80.531557 48.63 85.545496 
+L 48.63 122.314379 
+Q 48.63 127.328318 57.36 127.328318 
+z
+" clip-path="url(#p9d799c575a)" style="fill: #eef4f7; stroke: #176c80; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 261.06 127.328318 
+L 365.82 127.328318 
+Q 374.55 127.328318 374.55 122.314379 
+L 374.55 85.545496 
+Q 374.55 80.531557 365.82 80.531557 
+L 261.06 80.531557 
+Q 252.33 80.531557 252.33 85.545496 
+L 252.33 122.314379 
+Q 252.33 127.328318 261.06 127.328318 
+z
+" clip-path="url(#p9d799c575a)" style="fill: #eef4f7; stroke: #176c80; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 464.76 127.328318 
+L 569.52 127.328318 
+Q 578.25 127.328318 578.25 122.314379 
+L 578.25 85.545496 
+Q 578.25 80.531557 569.52 80.531557 
+L 464.76 80.531557 
+Q 456.03 80.531557 456.03 85.545496 
+L 456.03 122.314379 
+Q 456.03 127.328318 464.76 127.328318 
+z
+" clip-path="url(#p9d799c575a)" style="fill: #eef4f7; stroke: #176c80; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_5">
+    <path d="M 57.36 311.172736 
+L 162.12 311.172736 
+Q 170.85 311.172736 170.85 306.158797 
+L 170.85 269.389914 
+Q 170.85 264.375975 162.12 264.375975 
+L 57.36 264.375975 
+Q 48.63 264.375975 48.63 269.389914 
+L 48.63 306.158797 
+Q 48.63 311.172736 57.36 311.172736 
+z
+" clip-path="url(#p9d799c575a)" style="fill: #eef4f7; stroke: #176c80; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_6">
+    <path d="M 261.06 311.172736 
+L 365.82 311.172736 
+Q 374.55 311.172736 374.55 306.158797 
+L 374.55 269.389914 
+Q 374.55 264.375975 365.82 264.375975 
+L 261.06 264.375975 
+Q 252.33 264.375975 252.33 269.389914 
+L 252.33 306.158797 
+Q 252.33 311.172736 261.06 311.172736 
+z
+" clip-path="url(#p9d799c575a)" style="fill: #eef4f7; stroke: #176c80; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 464.76 311.172736 
+L 569.52 311.172736 
+Q 578.25 311.172736 578.25 306.158797 
+L 578.25 269.389914 
+Q 578.25 264.375975 569.52 264.375975 
+L 464.76 264.375975 
+Q 456.03 264.375975 456.03 269.389914 
+L 456.03 306.158797 
+Q 456.03 311.172736 464.76 311.172736 
+z
+" clip-path="url(#p9d799c575a)" style="fill: #eef4f7; stroke: #176c80; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 175.467379 105.710954 
+Q 211.590237 106.239274 247.713094 105.710948 
+" clip-path="url(#p9d799c575a)" style="fill: none; stroke: #4b5b69; stroke-linecap: round"/>
+    <path d="M 180.628801 108.386722 
+L 175.467379 105.710954 
+L 180.704846 103.187278 
+" clip-path="url(#p9d799c575a)" style="fill: none; stroke: #4b5b69; stroke-linecap: round"/>
+    <path d="M 242.475627 103.187272 
+L 247.713094 105.710948 
+L 242.551673 108.386716 
+" clip-path="url(#p9d799c575a)" style="fill: none; stroke: #4b5b69; stroke-linecap: round"/>
+   </g>
+   <g id="patch_9">
+    <path d="M 378.049465 105.694604 
+Q 415.290237 106.239274 451.413094 105.710948 
+" clip-path="url(#p9d799c575a)" style="fill: none; stroke: #4b5b69; stroke-linecap: round"/>
+    <path d="M 446.175627 103.187272 
+L 451.413094 105.710948 
+L 446.251673 108.386716 
+" clip-path="url(#p9d799c575a)" style="fill: none; stroke: #4b5b69; stroke-linecap: round"/>
+   </g>
+   <g id="patch_10">
+    <path d="M 175.467379 289.555372 
+Q 211.590237 290.083692 247.713094 289.555366 
+" clip-path="url(#p9d799c575a)" style="fill: none; stroke: #4b5b69; stroke-linecap: round"/>
+    <path d="M 180.628801 292.23114 
+L 175.467379 289.555372 
+L 180.704846 287.031696 
+" clip-path="url(#p9d799c575a)" style="fill: none; stroke: #4b5b69; stroke-linecap: round"/>
+    <path d="M 242.475627 287.03169 
+L 247.713094 289.555366 
+L 242.551673 292.231134 
+" clip-path="url(#p9d799c575a)" style="fill: none; stroke: #4b5b69; stroke-linecap: round"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 378.049465 289.539022 
+Q 415.290237 290.083692 451.413094 289.555366 
+" clip-path="url(#p9d799c575a)" style="fill: none; stroke: #4b5b69; stroke-linecap: round"/>
+    <path d="M 446.175627 287.03169 
+L 451.413094 289.555366 
+L 446.251673 292.231134 
+" clip-path="url(#p9d799c575a)" style="fill: none; stroke: #4b5b69; stroke-linecap: round"/>
+   </g>
+   <g id="text_1">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="109.74" y="106.26818" transform="rotate(-0 109.74 106.26818)">D + soluble TNF</text>
+   </g>
+   <g id="text_2">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="313.44" y="106.26818" transform="rotate(-0 313.44 106.26818)">Soluble complex</text>
+   </g>
+   <g id="text_3">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="517.14" y="106.26818" transform="rotate(-0 517.14 106.26818)">Complex clearance</text>
+   </g>
+   <g id="text_4">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="109.74" y="290.112598" transform="rotate(-0 109.74 290.112598)">D + membrane TNF</text>
+   </g>
+   <g id="text_5">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="313.44" y="290.112598" transform="rotate(-0 313.44 290.112598)">Membrane complex</text>
+   </g>
+   <g id="text_6">
+    <text style="font-size: 9px; font-family: 'DejaVu Sans'; text-anchor: middle" x="517.14" y="290.112598" transform="rotate(-0 517.14 290.112598)">Internalisation</text>
+   </g>
+   <g id="text_7">
+    <g id="patch_12">
+     <path d="M 185.608516 97.902388 
+L 237.571484 97.902388 
+L 237.571484 82.921841 
+L 185.608516 82.921841 
+z
+" style="fill: #ffffff; opacity: 0.9"/>
+    </g>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans'; text-anchor: middle" x="211.59" y="92.230747" transform="rotate(-0 211.59 92.230747)">kon,s / koff,s</text>
+   </g>
+   <g id="text_8">
+    <g id="patch_13">
+     <path d="M 407.45 97.902388 
+L 423.13 97.902388 
+L 423.13 82.921841 
+L 407.45 82.921841 
+z
+" style="fill: #ffffff; opacity: 0.9"/>
+    </g>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans'; text-anchor: middle" x="415.29" y="92.230747" transform="rotate(-0 415.29 92.230747)">ks</text>
+   </g>
+   <g id="text_9">
+    <g id="patch_14">
+     <path d="M 182.436641 281.746806 
+L 240.743359 281.746806 
+L 240.743359 266.766259 
+L 182.436641 266.766259 
+z
+" style="fill: #ffffff; opacity: 0.9"/>
+    </g>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans'; text-anchor: middle" x="211.59" y="276.075165" transform="rotate(-0 211.59 276.075165)">kon,m / koff,m</text>
+   </g>
+   <g id="text_10">
+    <g id="patch_15">
+     <path d="M 405.864063 281.746806 
+L 424.715938 281.746806 
+L 424.715938 266.766259 
+L 405.864063 266.766259 
+z
+" style="fill: #ffffff; opacity: 0.9"/>
+    </g>
+    <text style="font-size: 7px; font-family: 'DejaVu Sans'; text-anchor: middle" x="415.29" y="276.075165" transform="rotate(-0 415.29 276.075165)">km</text>
+   </g>
+   <g id="text_11">
+    <text style="font-size: 8px; font-family: 'DejaVu Sans'; text-anchor: middle" x="342.54" y="362.983436" transform="rotate(-0 342.54 362.983436)">Effective 1:1 sites; separate turnover terms; no multivalent TNF stoichiometry claim.</text>
+   </g>
+   <g id="text_12">
+    <text style="font-size: 11px; font-family: 'DejaVu Sans'; text-anchor: middle" x="360" y="27.077422" transform="rotate(-0 360 27.077422)">Soluble and membrane effective target binding</text>
+   </g>
+  </g>
+  <g id="text_13">
+   <text style="font-size: 7px; font-family: 'DejaVu Sans'; text-anchor: start; fill: #444444" x="7.2" y="394.02" transform="rotate(-0 7.2 394.02)">Implemented effective-binding schematic, uncalibrated target kinetics</text>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="p9d799c575a">
+   <rect x="10.8" y="37.077422" width="698.4" height="334.262578"/>
+  </clipPath>
+ </defs>
+</svg>

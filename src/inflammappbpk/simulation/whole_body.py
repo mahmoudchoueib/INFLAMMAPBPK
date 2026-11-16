@@ -10,6 +10,15 @@ from inflammappbpk.transport.pores import pore_flux_unchecked, reflection_flux
 #: Shared inert target for organs without an assigned target (avoids per-call construction).
 _NO_TARGET = Target()
 _PORTAL = frozenset({"spleen", "small_intestine", "colon"})
+#: Irreversible elimination pathways tracked as separate cumulative states.
+ELIMINATION_PATHWAYS = (
+    "fcrn_degradation",
+    "soluble_target_complex",
+    "membrane_target_complex",
+    "linear_clearance",
+    "ada_clearance",
+    "sc_loss",
+)
 
 
 class WholeBody:
@@ -68,6 +77,11 @@ class WholeBody:
         self._lung = next(o for o in self.organs if o.name == "lung")
         self._portal_return = sum(p.flow - p.lymph for p in self.organs if p.name in _PORTAL)
         self._lymph_flow = sum(o.lymph for o in self.organs)
+        # Cumulative elimination per pathway (nmol); their sum equals "eliminated".
+        self.pathway = {}
+        for name in ELIMINATION_PATHWAYS:
+            self.pathway[name] = len(self.names)
+            self.names.append("eliminated." + name)
         self.iv_index, self.sc_index = 1, 3
         self.drug_indices = [0, 1, 2, 3]
         for j in self.index.values():
@@ -86,8 +100,18 @@ class WholeBody:
     def plasma_volume(self):
         return self.va + self.vv + sum(o.vascular for o in self.organs)
 
+    def eliminated_by_pathway(self, state):
+        """Cumulative eliminated amount (nmol) per pathway, keyed by pathway name."""
+        state = np.asarray(state)
+        return {name: state[j] for name, j in self.pathway.items()}
+
     def rhs(self, time, y):
         d = np.zeros_like(y)
+        p_fcrn = self.pathway["fcrn_degradation"]
+        p_target = {
+            4: self.pathway["soluble_target_complex"],
+            6: self.pathway["membrane_target_complex"],
+        }
         ca, cv = y[0] / self.va, y[1] / self.vv
         systemic = self._systemic
         lung = self._lung
@@ -126,6 +150,7 @@ class WholeBody:
             d[j + 2] += uptake_v + uptake_i - bind - degrade
             d[j + 3] += bind - recycle
             d[4] += degrade
+            d[p_fcrn] += degrade
             d[5] += recycle  # cumulative flux diagnostic; exclude from drug inventory
             for offset, parameters in [(4, self.soluble), (6, self.membrane)]:
                 target = parameters.get(o.name, _NO_TARGET)
@@ -134,6 +159,7 @@ class WholeBody:
                 d[j + offset] += turnover - binding
                 d[j + offset + 1] += binding - removal
                 d[4] += removal
+                d[p_target[offset]] += removal
         lymph_flow = self._lymph_flow
         returning = lymph_flow * y[2] / self.vl
         d[2] -= returning
@@ -144,4 +170,7 @@ class WholeBody:
         loss = (self.clearance + self.ada_clearance) * cv
         d[1] -= loss
         d[4] += loss + (1 - self.F) * absorption
+        d[self.pathway["linear_clearance"]] += self.clearance * cv
+        d[self.pathway["ada_clearance"]] += self.ada_clearance * cv
+        d[self.pathway["sc_loss"]] += (1 - self.F) * absorption
         return d

@@ -1,0 +1,60 @@
+{
+  "started_at_utc": "2026-11-11T01:22:49.691285+00:00",
+  "steps": [
+    {
+      "script": "chunk3_curate.py",
+      "exit_code": 0,
+      "executed_script_sha256": "c66c02be90838dc9d882fba4e9352896ab2d120958969c043f67ff5ca52a4e58",
+      "log": "results\\chunk3_chunk3_curate.log"
+    },
+    {
+      "script": "chunk3_calibrate.py",
+      "exit_code": 0,
+      "executed_script_sha256": "55fa3e2f58212f1e5ba00cf2ae1eb3ab4ce26ec57cc34c759ec3272d2ca8240f",
+      "log": "results\\chunk3_chunk3_calibrate.log"
+    },
+    {
+      "script": "chunk3_bayesian.py",
+      "exit_code": 0,
+      "executed_script_sha256": "ee7750cf99f086b2306fd57ac97476e9c3867d416407e1995db2abb8953d4abf",
+      "log": "results\\chunk3_chunk3_bayesian.log"
+    },
+    {
+      "script": "chunk3_sensitivity.py",
+      "exit_code": 0,
+      "executed_script_sha256": "f0465ea34cc64741174ea9d3e2f1e221b9e845168f35b652601b450fb08d9d5d",
+      "log": "results\\chunk3_chunk3_sensitivity.log"
+    },
+    {
+      "script": "chunk3_whole_profile.py",
+      "exit_code": 0,
+      "executed_script_sha256": "ae87a4f1b4d9217c4512072ac19446c98e43fc6946196551ed96b08050d81fa6",
+      "log": "results\\chunk3_chunk3_whole_profile.log"
+    },
+    {
+      "script": "chunk3_experiments.py",
+      "exit_code": 0,
+      "executed_script_sha256": "fcd945dbb41215b48b0f563b9cec4acdd09d1d76b0ba1950947dc75efae76548",
+      "log": "results\\chunk3_chunk3_experiments.log"
+    },
+    {
+      "script": "chunk3_report.py",
+      "exit_code": 0,
+      "executed_script_sha256": "5fa7f503eec4e707504af17466b4634cd6450afa03b6610772f226393fac6c2c",
+      "log": "results\\chunk3_chunk3_report.log"
+    }
+  ],
+  "clinical_scope": "one held-out healthy-study aggregate comparison; zero independent tissue observations",
+  "status": "executed_with_scientific_limitations",
+  "finished_at_utc": "2026-11-11T01:24:38.315034+00:00",
+  "input_hashes": {},
+  "script_hashes": {
+    "chunk3_curate.py": "c66c02be90838dc9d882fba4e9352896ab2d120958969c043f67ff5ca52a4e58",
+    "chunk3_calibrate.py": "55fa3e2f58212f1e5ba00cf2ae1eb3ab4ce26ec57cc34c759ec3272d2ca8240f",
+    "chunk3_bayesian.py": "ee7750cf99f086b2306fd57ac97476e9c3867d416407e1995db2abb8953d4abf",
+    "chunk3_sensitivity.py": "f0465ea34cc64741174ea9d3e2f1e221b9e845168f35b652601b450fb08d9d5d",
+    "chunk3_whole_profile.py": "ae87a4f1b4d9217c4512072ac19446c98e43fc6946196551ed96b08050d81fa6",
+    "chunk3_experiments.py": "fcd945dbb41215b48b0f563b9cec4acdd09d1d76b0ba1950947dc75efae76548",
+    "chunk3_report.py": "5fa7f503eec4e707504af17466b4634cd6450afa03b6610772f226393fac6c2c"
+  }
+}

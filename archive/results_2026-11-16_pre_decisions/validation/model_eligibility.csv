@@ -1,0 +1,7 @@
+model,clinical_calibration_status,independent_human_plasma_summary_studies,independent_tissue_observations,reason
+A,limited aggregate calibration,1,0,two apparent parameters fitted to two aggregate calibration endpoints; ka fixed
+B,not established,0,0,insufficient data for a unique physiological calibration
+C,not established,0,0,illustrative geometry/kinetics lack independent parameterisation
+D,not established,0,0,no model-ready independent tissue data or measured disease transport law
+E,not established,0,0,target binding/turnover not identifiable from available summaries
+F,not established,0,0,no donor matrix acquired or validated transcript-to-protein mapping

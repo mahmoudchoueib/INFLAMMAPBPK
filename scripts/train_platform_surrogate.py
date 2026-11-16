@@ -22,13 +22,6 @@ from inflammappbpk.surrogate import (
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results/platform"
-# Model-selection gate applied to the validation split only. These are chosen
-# (assumed) to sit inside the pre-specified test limits in
-# configs/platform_acceptance.json (p95 <= 0.05, max <= 0.15) so that a model which
-# passes selection has margin on the untouched test split. They are not in the
-# acceptance plan itself; see docs/audit/issues.md (A2-07).
-VALIDATION_P95_GATE = 0.04
-VALIDATION_MAX_GATE = 0.12
 
 
 def generate(seed, power):
@@ -53,6 +46,10 @@ def metrics(y, prediction):
 
 def main():
     plan = json.loads((ROOT / "configs/platform_acceptance.json").read_text())["surrogate"]
+    # Model-selection gate applied to the validation split only (assumed margins
+    # inside the test limits so a selected model has headroom on the test split).
+    p95_gate = plan["validation_p95_relative_error_max"]
+    max_gate = plan["validation_max_relative_error_max"]
     x_train, y_train = generate(plan["training_seed"], 10)
     x_validation, y_validation = generate(plan["validation_seed"], 8)
     selection = []
@@ -61,10 +58,7 @@ def main():
         exponents, coefficients = train(x_train, y_train, degree)
         score = metrics(y_validation, predict(x_validation, exponents, coefficients))
         selection.append({"degree": degree, **score})
-        if (
-            score["p95_relative_error"] <= VALIDATION_P95_GATE
-            and score["max_relative_error"] <= VALIDATION_MAX_GATE
-        ):
+        if score["p95_relative_error"] <= p95_gate and score["max_relative_error"] <= max_gate:
             chosen = (degree, exponents, coefficients)
             break
     if chosen is None:
@@ -145,7 +139,7 @@ def main():
             "validation": plan["validation_seed"],
             "test": plan["test_seed"],
         },
-        "validation_gate": {"p95": VALIDATION_P95_GATE, "max": VALIDATION_MAX_GATE},
+        "validation_gate": {"p95": p95_gate, "max": max_gate},
     }
     (OUT / "surrogate_audit.json").write_text(json.dumps(report, indent=2))
     write_metadata(

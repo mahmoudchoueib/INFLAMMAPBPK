@@ -78,7 +78,7 @@ def main():
         writer.writeheader()
         writer.writerows(rows)
     summary = {
-        "source_path": str(source.relative_to(ROOT)),
+        "source_path": source.relative_to(ROOT).as_posix(),
         "source_sha256": hashlib.sha256(source.read_bytes()).hexdigest(),
         "source_commit": "12f886989585472e26d5857364047ff2d68abbcd",
         "profiles": len({r["profile"] for r in rows}),
@@ -86,7 +86,7 @@ def main():
         "gut_observations": sum(r["organ"] == "Gut" for r in rows),
         "zero_reported_sd": int(sum(r["reported_sd_nmol_l"] == 0 for r in rows)),
         "organs": sorted({r["organ"] for r in rows}),
-        "processed_path": str(target.relative_to(ROOT)),
+        "processed_path": target.relative_to(ROOT).as_posix(),
         "processed_sha256": hashlib.sha256(target.read_bytes()).hexdigest(),
         "eligible_for_independent_human_anti_TNF_validation": False,
         "licence_note": (

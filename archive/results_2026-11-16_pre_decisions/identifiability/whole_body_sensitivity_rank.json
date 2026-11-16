@@ -1,0 +1,53 @@
+{
+  "classification": "hypothetical design-level log sensitivities",
+  "parameters": [
+    "log_uptake_multiplier",
+    "log_colon_PS_multiplier",
+    "log_target_multiplier",
+    "log_recycling_multiplier",
+    "log_degradation_multiplier"
+  ],
+  "coordinate_scaling": "log parameters versus log concentrations",
+  "plasma_only": {
+    "singular_values": [
+      0.07771786932099946,
+      0.012185744023258657,
+      0.007550653637163419,
+      0.0006773621653044195,
+      9.06743963474189e-06
+    ],
+    "rank": 4,
+    "columns": 5,
+    "relative_tolerance": 0.001,
+    "local_parameter_correlation": null,
+    "weakest_direction": [
+      -0.001250661814646672,
+      0.03342232823658522,
+      0.055481070904543045,
+      0.03417280920536466,
+      -0.9973141198752628
+    ]
+  },
+  "plasma_plus_free_colon": {
+    "singular_values": [
+      1.8122453036547543,
+      0.2037862520321977,
+      0.05602323144915838,
+      0.007148219942810218,
+      0.00070118882759297
+    ],
+    "rank": 4,
+    "columns": 5,
+    "relative_tolerance": 0.001,
+    "local_parameter_correlation": null,
+    "weakest_direction": [
+      -0.04737062812746468,
+      0.0003086195395376065,
+      0.004387268524337491,
+      0.01647962521767139,
+      -0.9987317468531626
+    ]
+  },
+  "step": 0.01,
+  "warning": "No experimental full-PBPK fit or structural identifiability proof"
+}

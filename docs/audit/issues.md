@@ -55,7 +55,29 @@ found.
 | ENV-03 | Five Windows bugchecks 0x133 (DPC_WATCHDOG_VIOLATION) on 11 and 16 November, three of them during or just after `uv sync`. Cause unconfirmed. Work in this audit was committed in small steps for that reason. |
 | ENV-04 | A clean environment could not be built from `uv.lock` on this machine: `uv sync` fails with `Access is denied` when renaming downloaded wheels inside its cache (consistent with ENV-01), and the machine has then blue-screened. The lockfile itself is consistent (`uv lock --check`) and the existing environment matches it. Details and ways to close the item are in `reproduction_report.md`. |
 
-## Open questions for the author
+## Author decisions, 16 November 2026 (applied)
+
+The author approved all open decisions after the Part A summary.
+
+| Decision | Change | Effect on recorded numbers |
+|---|---|---|
+| A2-09 interior-sample accuracy | `systemic.py` caps the solver step at 0.25 day in segments whose samples are interpolated; the audit uses the batched ensemble | Sampled values now agree with a tight-tolerance solve to below 1e-9 relative (was about 1e-6). Fit: CL 0.162455539 → 0.162455542 L/day, Vc 3.00782120 → 3.00782131 L. Fold ranges, candidate counts, selected assays, surrogate errors and the 10/10 screen are unchanged at reported precision. Equivalence-family biopsy difference 1.96e-07 → 9.9e-14 ug/mL |
+| A2-16 whole-body elimination | six cumulative per-pathway states (`eliminated.fcrn_degradation`, `.soluble_target_complex`, `.membrane_target_complex`, `.linear_clearance`, `.ada_clearance`, `.sc_loss`); their sum equals `eliminated` | Whole-body concentrations move by at most 1.2e-8 relative; finite-difference elasticities by up to 1.8e-4 and Sobol indices by up to 1.4e-5 relative (derived quantities amplify solver-level differences) |
+| A2-07 validation gate | recorded in `configs/platform_acceptance.json` and read from there | none (plan hash in the frozen fit changes) |
+| A2-20 literature values | not possible: the four source papers are not in `references/` | — |
+| Clean install | accepted as open; not retried on this machine | — |
+
+Two further portability defects were found while regenerating: the dashboard drug
+inventory matched state names by suffix and would have double-counted the new
+pathway states (pathway names chosen to avoid this; covered by
+`test_visual_inventories_conserve_every_administered_dose`), and
+`scripts/extract_osp_7e3.py` wrote OS-dependent path separators into tracked
+metadata (now POSIX). `evaluate_systemic_platform.py` now refreshes the two
+"fitted here" registry rows so the registry cannot drift from the frozen fit.
+
+Pre-change results are kept in `archive/results_2026-11-16_pre_decisions/`.
+
+## Open questions for the author (as put on 16 November; see decisions above)
 
 1. **Interior-sample accuracy (A2-09).** Tighten the systemic solver so sampled
    values are accurate to tolerance (moves recorded trajectories in the 6th–7th

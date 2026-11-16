@@ -1,0 +1,25 @@
+{
+  "classification": "aggregate apparent-PK calibration, not individual or disease-informed PBPK",
+  "CL_over_F_L_h": 0.019766332302683813,
+  "V_over_F_L": 9.743665238958219,
+  "ka_fixed_h": 0.0219,
+  "ka_source": "PMC13675741 final PopPK model; same source as calibration",
+  "fitted_parameter_count": 2,
+  "calibration_summary_count": 2,
+  "residual_degrees_of_freedom": 0,
+  "log_error_scale": 0.15,
+  "error_scale_status": "working weights, not measured standard errors",
+  "success": true,
+  "objective": 1.4024193870595767e-28,
+  "message": "`gtol` termination condition is satisfied.",
+  "residuals": [
+    0.0,
+    1.1842378929335004e-14
+  ],
+  "AUC_inf_ng_h_mL": 2023643.000000001,
+  "Cmax_ng_mL": 3220.000000000004,
+  "Tmax_h": 119.72623880067425,
+  "terminal_half_life_h": 341.6817032761725,
+  "parameter_CI": null,
+  "reason": "Two aggregate endpoints, two fitted parameters; covariance unavailable; ka and F not separately identified"
+}

@@ -1,0 +1,22 @@
+{
+  "central_hypothesis_status": "inconclusive",
+  "independent_tissue_observations": 0,
+  "human_aggregate_validation_trials": 1,
+  "infliximab_validated": false,
+  "TAURUS_matrix_acquired": false,
+  "published_environment_changed": false,
+  "blocked_probes": [
+    {
+      "url": "https://zenodo.org/api/records/13768607",
+      "observed": "proxy tunnel 403"
+    },
+    {
+      "url": "https://www.nature.com/articles/s41590-024-01994-8",
+      "observed": "proxy tunnel 403; OA PMC article subsequently acquired"
+    },
+    {
+      "url": "https://www.ema.europa.eu/en/documents/product-information/remicade-epar-product-information_en.pdf",
+      "observed": "HTTP 429; not retried in a loop"
+    }
+  ]
+}

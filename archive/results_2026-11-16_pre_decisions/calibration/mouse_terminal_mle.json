@@ -1,0 +1,48 @@
+{
+  "classification": "exploratory aggregate mouse terminal-phase working likelihood",
+  "n": 5,
+  "selected_profile": "Garg2007_2009_PKSimImport_WT.Data_WildType.VenousBlood.Plasma.Garg2007Fig3",
+  "time_threshold_h": 168,
+  "selection_status": "exploratory terminal window, not preregistered",
+  "reference_time_h": 168,
+  "log_Cref": 5.681945629138801,
+  "rate_h": 0.0015992289138139595,
+  "half_life_h": 433.4258682872839,
+  "sigma_log": 0.037523316842117134,
+  "nll": 15.290689356545442,
+  "AICc": 60.581378713090885,
+  "success": true,
+  "message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+  "wls_rate_h": 0.0015992289384427446,
+  "metrics": {
+    "n": 5,
+    "mae_log": 0.028572644320317052,
+    "rmse_log": 0.03752331834774694,
+    "geometric_bias": 0.9999999945392375,
+    "mean_absolute_fold_error": 1.0289847580178746
+  },
+  "identifiability": {
+    "singular_values": [
+      2.99791794492775,
+      1.1743659735168737
+    ],
+    "rank": 2,
+    "columns": 2,
+    "relative_tolerance": 1e-06,
+    "local_parameter_correlation": [
+      [
+        0.9999999999999999,
+        0.7335346050081102
+      ],
+      [
+        0.7335346050081102,
+        0.9999999999999999
+      ]
+    ],
+    "weakest_direction": [
+      -0.7239440485184433,
+      -0.689858691772979
+    ]
+  },
+  "uncertainty_warning": "Five aggregate points; likelihood/error scale are assumptions, no patient-level interpretation"
+}

@@ -1,0 +1,96 @@
+{
+  "classification": "SYNTHETIC_HYPOTHETICAL_PLASMA_DESIGN_ONLY",
+  "noise_log_sd_assumed": 0.1,
+  "n": 7,
+  "profiled": "colon PS multiplier",
+  "nuisance_reoptimised": "endosomal uptake multiplier",
+  "nuisance_bounds": [
+    0.5,
+    2.0
+  ],
+  "fixed_parameters": "all remaining illustrative parameters; no human mechanistic inference",
+  "profile_grid": [
+    {
+      "colon_PS_multiplier": 0.5,
+      "optimal_uptake_multiplier": 1.9947297029689948,
+      "nll_up_to_constant": 3.2203435460022702,
+      "success": true,
+      "nfev": 13,
+      "message": "Solution found.",
+      "two_delta_nll_relative_best_grid": 0.0
+    },
+    {
+      "colon_PS_multiplier": 0.7071067811865476,
+      "optimal_uptake_multiplier": 1.9947297029689948,
+      "nll_up_to_constant": 3.3413723139812013,
+      "success": true,
+      "nfev": 13,
+      "message": "Solution found.",
+      "two_delta_nll_relative_best_grid": 0.24205753595786206
+    },
+    {
+      "colon_PS_multiplier": 1.0,
+      "optimal_uptake_multiplier": 1.9947297029689948,
+      "nll_up_to_constant": 3.5038201443789783,
+      "success": true,
+      "nfev": 13,
+      "message": "Solution found.",
+      "two_delta_nll_relative_best_grid": 0.566953196753416
+    },
+    {
+      "colon_PS_multiplier": 1.414213562373095,
+      "optimal_uptake_multiplier": 1.9947297029689948,
+      "nll_up_to_constant": 3.7168678334564755,
+      "success": true,
+      "nfev": 13,
+      "message": "Solution found.",
+      "two_delta_nll_relative_best_grid": 0.9930485749084106
+    },
+    {
+      "colon_PS_multiplier": 2.0,
+      "optimal_uptake_multiplier": 1.9947297029689948,
+      "nll_up_to_constant": 3.9882976122814244,
+      "success": true,
+      "nfev": 13,
+      "message": "Solution found.",
+      "two_delta_nll_relative_best_grid": 1.5359081325583084
+    },
+    {
+      "colon_PS_multiplier": 2.8284271247461903,
+      "optimal_uptake_multiplier": 1.9947297029689948,
+      "nll_up_to_constant": 4.3210818114411556,
+      "success": true,
+      "nfev": 13,
+      "message": "Solution found.",
+      "two_delta_nll_relative_best_grid": 2.2014765308777706
+    },
+    {
+      "colon_PS_multiplier": 4.0,
+      "optimal_uptake_multiplier": 1.9947297029689948,
+      "nll_up_to_constant": 4.712084011583958,
+      "success": true,
+      "nfev": 13,
+      "message": "Solution found.",
+      "two_delta_nll_relative_best_grid": 2.983480931163375
+    }
+  ],
+  "global_reference": "best grid NLL, not claimed exact joint optimum",
+  "sampling_times_h": [
+    24,
+    48,
+    72,
+    96,
+    168,
+    240,
+    336
+  ],
+  "observed_synthetic": [
+    23.796063562906763,
+    18.85129352727724,
+    19.920260814248472,
+    18.819406660572234,
+    17.183472535484242,
+    16.427217083613368,
+    19.785615774650875
+  ]
+}

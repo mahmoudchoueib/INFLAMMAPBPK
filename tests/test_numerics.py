@@ -55,8 +55,16 @@ def test_tolerance_convergence_and_stiff_solver_agreement(name):
     tight = simulate_pk(p, doses, times, TissueParameters(), rtol=1e-12, atol=1e-12)[columns]
     error_loose = np.abs(loose - tight).to_numpy().max()
     error_default = np.abs(default - tight).to_numpy().max()
-    assert error_default < 1e-6
-    assert error_default <= error_loose + 1e-12
+    # Interpolated samples are accurate to solver tolerance since the step cap
+    # (issues A2-09); before it this error was about 1e-6 on AUC columns.
+    scale = np.maximum(np.abs(tight.to_numpy()), 1.0)
+    relative_default = (np.abs(default - tight).to_numpy() / scale).max()
+    relative_loose = (np.abs(loose - tight).to_numpy() / scale).max()
+    assert relative_default < 1e-9
+    # With the step cap even the loose tolerance is close to converged; it must not
+    # be worse than its own tolerance, and the default must be on the plateau.
+    assert relative_loose < 1e-6
+    assert error_default <= max(error_loose, 1e-9 * scale.max())
     for method in ["LSODA", "BDF"]:
         stiff = simulate_pk(
             p, doses, times, TissueParameters(), method=method, rtol=1e-9, atol=1e-11
@@ -210,3 +218,30 @@ def test_registered_models_are_not_stiff_enough_to_need_an_implicit_default():
     )
     rates += [t.exit + t.binding, t.dissociation + t.internalisation]
     assert max(rates) < 5.0  # per day; DOP853 handles this without stability-limited steps
+
+
+def test_whole_body_elimination_is_reported_per_pathway():
+    from inflammappbpk.simulation.whole_body import ELIMINATION_PATHWAYS, WholeBody
+    from inflammappbpk.tmdd.mechanism import Target
+
+    model = WholeBody(
+        clearance=0.01,
+        ada_clearance=0.02,
+        soluble={"colon": Target(baseline=0.2)},
+        membrane={"colon": Target(baseline=0.4, complex_loss=0.3)},
+    )
+    doses = [BolusDose(0, 10), BolusDose(12, 20, "sc")]
+    run = simulate(model, np.linspace(0, 72, 37), doses)
+    pathways = model.eliminated_by_pathway(run.amounts)
+    assert set(pathways) == set(ELIMINATION_PATHWAYS)
+    total = sum(pathways.values())
+    np.testing.assert_allclose(total, run.state("eliminated"), rtol=0, atol=1e-9)
+    for name, values in pathways.items():
+        assert values[-1] > 0, name
+        assert np.all(np.diff(values) >= -1e-10), name
+    administered = np.array([sum(d.amount for d in doses if d.time <= t) for t in run.time])
+    np.testing.assert_allclose(model.drug_total(run.amounts) + total, administered, atol=5e-7)
+    # ADA clearance is twice the linear clearance here, pathway by pathway.
+    np.testing.assert_allclose(
+        pathways["ada_clearance"], 2 * pathways["linear_clearance"], rtol=1e-6, atol=1e-10
+    )

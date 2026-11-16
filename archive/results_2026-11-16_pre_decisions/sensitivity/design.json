@@ -1,0 +1,41 @@
+{
+  "classification": "exploratory illustrative full-body sensitivities, not empirical disease effects",
+  "problem": {
+    "num_vars": 3,
+    "names": [
+      "log_uptake_multiplier",
+      "log_colon_PS_multiplier",
+      "log_target_multiplier"
+    ],
+    "bounds": [
+      [
+        -0.6931471805599453,
+        0.6931471805599453
+      ],
+      [
+        -0.6931471805599453,
+        1.3862943611198906
+      ],
+      [
+        -1.3862943611198906,
+        1.3862943611198906
+      ]
+    ],
+    "sample_scaled": true,
+    "groups": [
+      "log_uptake_multiplier",
+      "log_colon_PS_multiplier",
+      "log_target_multiplier"
+    ]
+  },
+  "morris_trajectories": 8,
+  "sobol_N": 128,
+  "sobol_comparison_N": 64,
+  "second_order": false,
+  "forward_evaluations": 669,
+  "max_N64_N128_ST_change": 0.0357427167823724,
+  "sampling_converged": false,
+  "reason": "Low-N screening; convergence not established",
+  "fixed_geometry": "Chunk 2 illustrative organs",
+  "endpoint_caveats": "Half-life is late-window apparent slope; flux/plasma is instantaneous, not NCA clearance"
+}

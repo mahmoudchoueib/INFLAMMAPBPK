@@ -1,5 +1,6 @@
 """Fit development cohort only, freeze parameters, then evaluate reserved studies."""
 
+import csv
 import hashlib
 import json
 from dataclasses import asdict, replace
@@ -45,6 +46,25 @@ def development_split(observed, profile):
     dev_profile = profile[(profile.split == "development") & (profile.phase == "ordinary")]
     external = observed[observed.table == "S2"]
     return dev, dev_profile, external
+
+
+def update_registry(fitted):
+    """Keep the "fitted here" registry rows equal to the frozen fit (values only)."""
+    path = ROOT / "data/metadata/parameter_registry.csv"
+    with path.open(newline="", encoding="utf-8") as stream:
+        reader = csv.DictReader(stream)
+        fields, rows = reader.fieldnames, list(reader)
+    values = {
+        "SP_vedolizumab_clearance_fit": fitted.clearance,
+        "SP_vedolizumab_central_volume_fit": fitted.central_volume,
+    }
+    for row in rows:
+        if row["parameter_id"] in values:
+            row["value"] = repr(float(values[row["parameter_id"]]))
+    with path.open("w", newline="", encoding="utf-8") as stream:
+        writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 def main():
@@ -112,6 +132,7 @@ def main():
     }
     # Freeze before accessing reserved outcomes for evaluation.
     (OUT / "vedolizumab_frozen_fit.json").write_text(json.dumps(frozen, indent=2))
+    update_registry(fitted)
     evaluation = []
     for model_name, p in [("published_reference", reference), ("development_fit", fitted)]:
         for dose in [150, 300]:

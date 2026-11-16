@@ -1,0 +1,32 @@
+[
+  {
+    "model": "one_exponential",
+    "n": 8,
+    "fitted_parameter_count": 3,
+    "nll": 45.35444272241742,
+    "AICc": 102.70888544483483,
+    "success": true,
+    "parameters": [
+      6.326468980413636,
+      -6.215981399404731,
+      -1.26371864829851
+    ],
+    "scope": "in_sample_mouse_working_likelihood; not novelty evidence"
+  },
+  {
+    "model": "two_exponential",
+    "n": 8,
+    "fitted_parameter_count": 5,
+    "nll": 29.3422860132791,
+    "AICc": 98.6845720265582,
+    "success": true,
+    "parameters": [
+      6.636984073315765,
+      5.960455165415353,
+      -6.431862565751999,
+      -2.384834562102203,
+      -3.2652381564485493
+    ],
+    "scope": "in_sample_mouse_working_likelihood; not novelty evidence"
+  }
+]

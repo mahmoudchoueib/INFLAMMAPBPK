@@ -1,0 +1,14 @@
+{
+  "Cmax_nmol_L": 26.909917898608068,
+  "Tmax_h": 453.59999999999997,
+  "AUC_nmol_h_L": 16518.819137122056,
+  "classification": "UNCALIBRATED EXPLORATORY",
+  "configuration_sha256": "c0e1c741ed98a4883cf094a676157c9f049d44d87f42d46cec7a11c757d450ad",
+  "max_mass_error_nmol": 2.4658675101818517e-10,
+  "min_state_nmol": 0.0,
+  "plasma_volume_L": 3.0,
+  "effective_dose_mg": 40.0,
+  "nfev": 806,
+  "scaling": "Hypothesis: volumes/sites proportional to weight; flows/PS proportional to weight^0.75",
+  "intracellular_defaults": "association/dissociation, IgG Kd and target turnover remain Chunk 2 assumptions"
+}

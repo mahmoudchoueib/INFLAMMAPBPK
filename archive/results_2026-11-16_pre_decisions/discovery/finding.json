@@ -1,0 +1,104 @@
+{
+  "classification": "MODEL-CONDITIONAL HYPOTHESIS; NOVELTY NOT ESTABLISHED",
+  "design": "64 fixed scenarios, 2 regions, 2 target levels; 9 background checks",
+  "selection_rule": "Largest absolute tissue AUC change with plasma AUC and NRMSE <=5%",
+  "threshold_status": "Investigator-selected screening limits; not clinical equivalence",
+  "best": {
+    "region": "small_intestine",
+    "target_nmol": 0.0,
+    "permeability": 4.0,
+    "lymph": 0.25,
+    "plasma_auc_change_pct": -3.8879468891706126,
+    "tissue_auc_change_pct": 228.055129799876,
+    "plasma_curve_nrmse_pct": 3.6769527515239973,
+    "mass_error_nmol": 2.5698909666971304e-10,
+    "configuration_sha256": "8ca0542e52fcbfb10f063f358ffdcfc8c0e6fe013c3138ab26e8097f5603adf3"
+  },
+  "robustness": [
+    {
+      "ka": 0.005,
+      "uptake": 0.0005,
+      "plasma_auc_change_pct": -3.909170184404054,
+      "tissue_auc_change_pct": 229.18305450438132,
+      "plasma_curve_nrmse_pct": 3.293714728044744,
+      "mass_error_nmol": 3.89945853385143e-11,
+      "configuration_sha256": "6466a96cc2162226a652efffd369990dd40ba42b97bc7759949b96fe554e7880"
+    },
+    {
+      "ka": 0.005,
+      "uptake": 0.001,
+      "plasma_auc_change_pct": -3.8722762488970552,
+      "tissue_auc_change_pct": 226.3710466825375,
+      "plasma_curve_nrmse_pct": 3.2518884026662245,
+      "mass_error_nmol": 4.524736141320318e-11,
+      "configuration_sha256": "d2cf7e5c73ad5fddf3997de9fb482a2a651d368688d82501ab1b8b972fb813a1"
+    },
+    {
+      "ka": 0.005,
+      "uptake": 0.002,
+      "plasma_auc_change_pct": -3.794898908605493,
+      "tissue_auc_change_pct": 221.1366247013392,
+      "plasma_curve_nrmse_pct": 3.1710796779817327,
+      "mass_error_nmol": 5.093170329928398e-11,
+      "configuration_sha256": "329bfe9c094e149be46f9f9fc1b81be14a5881480c158e2eb51c07e11c6c0263"
+    },
+    {
+      "ka": 0.01,
+      "uptake": 0.0005,
+      "plasma_auc_change_pct": -3.923860751868502,
+      "tissue_auc_change_pct": 230.9498787117029,
+      "plasma_curve_nrmse_pct": 3.7212355688481566,
+      "mass_error_nmol": 2.83648660115432e-10,
+      "configuration_sha256": "0ca15a483168917f37befb949a90dd8fe60fc094882bfe14d478998fc21734a9"
+    },
+    {
+      "ka": 0.01,
+      "uptake": 0.001,
+      "plasma_auc_change_pct": -3.8879468891706126,
+      "tissue_auc_change_pct": 228.055129799876,
+      "plasma_curve_nrmse_pct": 3.6769527515239973,
+      "mass_error_nmol": 2.5698909666971304e-10,
+      "configuration_sha256": "8ca0542e52fcbfb10f063f358ffdcfc8c0e6fe013c3138ab26e8097f5603adf3"
+    },
+    {
+      "ka": 0.01,
+      "uptake": 0.002,
+      "plasma_auc_change_pct": -3.8108831339142557,
+      "tissue_auc_change_pct": 222.67757709132613,
+      "plasma_curve_nrmse_pct": 3.585513482910596,
+      "mass_error_nmol": 2.8273916541365907e-10,
+      "configuration_sha256": "8c7bf7c16e4b9bdb88d131ba1837038e3ad4fa2f8bedb674584803a9228d5031"
+    },
+    {
+      "ka": 0.02,
+      "uptake": 0.0005,
+      "plasma_auc_change_pct": -3.929337831635582,
+      "tissue_auc_change_pct": 231.89919951384414,
+      "plasma_curve_nrmse_pct": 3.662644961635527,
+      "mass_error_nmol": 5.527454050024971e-10,
+      "configuration_sha256": "99cf286cc96604aa38eef730200e366b513872de350ad06a30bf3cc06409b5e0"
+    },
+    {
+      "ka": 0.02,
+      "uptake": 0.001,
+      "plasma_auc_change_pct": -3.894211640370482,
+      "tissue_auc_change_pct": 228.9603689555159,
+      "plasma_curve_nrmse_pct": 3.6576387851759486,
+      "mass_error_nmol": 5.487663656822406e-10,
+      "configuration_sha256": "aaf922a4649e7c7cfcae7a6881d168fbfa063d0f82e87eade4843376d060ef0e"
+    },
+    {
+      "ka": 0.02,
+      "uptake": 0.002,
+      "plasma_auc_change_pct": -3.817533222715719,
+      "tissue_auc_change_pct": 223.50687477626826,
+      "plasma_curve_nrmse_pct": 3.6283067930312463,
+      "mass_error_nmol": 5.49221113033127e-10,
+      "configuration_sha256": "d701dd3be90a1ba153d28a51a7bab1d710ff2b5899a575638a0bd2d1f4484877"
+    }
+  ],
+  "limitations": "Uncalibrated whole-body fixture; hypothetical modifiers; selected maximum is not an effect estimate or statistical test; no independent tissue validation.",
+  "script_sha256": "d297c33098ecf0700b2073c7a37b8c737ee5d54ad5d6326504779a049cf857a5",
+  "model_sha256": "36c77a73c7052695c3e1b444b7ab7a569bb90f1dfb148b4c73663b1d7bf231d6",
+  "next_experiment": "Paired serum and intestinal free/complex-resolved assays with dose times, recovery, tissue normalisation and independently measured transport."
+}

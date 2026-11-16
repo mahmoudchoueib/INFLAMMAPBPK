@@ -114,7 +114,13 @@ def test_systemic_single_run_matches_reference(name, grid):
     times = np.linspace(0, 168, 169) if grid == "dense" else np.array([168.0])
     expected = reference_simulate_pk(p, doses, times, tissue)
     actual = simulate_pk(p, doses, times, tissue)[list(STATE_COLUMNS)].to_numpy()
-    np.testing.assert_allclose(actual, expected, rtol=1e-12, atol=1e-13)
+    if grid == "endpoint":
+        # No interior samples: the step sequence is unchanged, so results are identical.
+        np.testing.assert_allclose(actual, expected, rtol=1e-12, atol=1e-13)
+    else:
+        # Since 16 Nov 2026 the step is capped where samples are interpolated
+        # (issues A2-09), so the old path, limited by its interpolant, differs slightly.
+        np.testing.assert_allclose(actual, expected, rtol=1e-5, atol=1e-7)
 
 
 def reference_whole_body_rhs(model, y):
@@ -196,7 +202,10 @@ def test_whole_body_rhs_is_bit_identical_to_reference(transport):
     rng = np.random.default_rng(20261116)
     for _ in range(25):
         state = rng.uniform(0.0, 5.0, size=len(model.names))
-        assert np.array_equal(model.rhs(0.0, state), reference_whole_body_rhs(model, state))
+        new = model.rhs(0.0, state)
+        count = min(model.pathway.values())  # states that existed before per-pathway tracking
+        assert np.array_equal(new[:count], reference_whole_body_rhs(model, state)[:count])
+        assert sum(new[j] for j in model.pathway.values()) == pytest.approx(new[4], rel=1e-13)
 
 
 def test_batched_ensemble_matches_per_candidate_solves():
@@ -209,11 +218,9 @@ def test_batched_ensemble_matches_per_candidate_solves():
     numeric = [c for c in batched.columns if c not in {"candidate", "day"}]
     balance = ["systemic_balance_error_mg", "local_balance_error"]
     physical = [c for c in numeric if c not in balance]
-    # Interior samples come from the DOP853 continuous interpolant, whose error
-    # (about 3e-6 relative here) is not governed by rtol and differs with the step
-    # sequence (docs/audit/issues.md, A2-09). Values at the final time are solver
-    # step values and agree to solver tolerance.
-    np.testing.assert_allclose(batched[physical], separate[physical], rtol=1e-5, atol=1e-7)
+    # Both paths cap the step where samples are interpolated (issues A2-09), so they
+    # now agree to solver tolerance at every sample, not only at the final time.
+    np.testing.assert_allclose(batched[physical], separate[physical], rtol=1e-8, atol=2e-6)
     last_a = batched[batched.day == times[-1]][physical]
     last_b = separate[separate.day == times[-1]][physical]
     # atol covers eliminated_saturable_mg, a difference of two ~1000 mg totals.
@@ -230,6 +237,6 @@ def test_batch_of_one_and_mixed_routes_match_single_runs():
         for tissue, frame in zip(tissues, batch, strict=True):
             single = simulate_pk(p, doses, times, tissue)
             columns = [c for c in single.columns if "balance_error" not in c]
-            np.testing.assert_allclose(frame[columns], single[columns], rtol=1e-5, atol=1e-7)
+            np.testing.assert_allclose(frame[columns], single[columns], rtol=1e-8, atol=2e-6)
     with pytest.raises(ValueError, match="At least one"):
         simulate_pk_batch(p, [Dose(0, 10, "sc", 0)], [1.0], [])

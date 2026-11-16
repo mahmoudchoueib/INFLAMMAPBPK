@@ -1,0 +1,86 @@
+{
+  "primary": {
+    "classification": "aggregate mouse terminal-phase working posterior",
+    "independent_human_validation": false,
+    "study_count": 1,
+    "observations": 5,
+    "chains": 4,
+    "warmup": 1200,
+    "draws_per_chain": 2000,
+    "diagnostics_thresholds_met": true,
+    "divergences": 0,
+    "max_rhat": 1.0025922149349107,
+    "min_bulk_ess": 1308.1326213325067,
+    "min_tail_ess": 1255.2044962188563,
+    "rate_h_median_CI95": [
+      0.0015966469197866487,
+      0.0013610182135763834,
+      0.0017927783572694491
+    ],
+    "terminal_half_life_h_median_CI95": [
+      434.126776549135,
+      386.63294893841675,
+      509.2857502309453
+    ],
+    "priors": {
+      "log_Cref": "Normal(log(100 nmol/L),3)",
+      "log_rate": "Normal(log(.002 /h),2.0)",
+      "sigma_log": "HalfNormal(0.5)",
+      "justification": "investigator regularisation; not literature-derived"
+    },
+    "hierarchy": "not fitted: one aggregate curve cannot estimate population/study variability",
+    "in_sample_PPC_coverage": 1.0,
+    "posterior_correlation": [
+      [
+        1.0,
+        0.7065322891143332,
+        -0.04549398194852443
+      ],
+      [
+        0.7065322891143332,
+        0.9999999999999998,
+        -0.12778922539433477
+      ],
+      [
+        -0.045493981948524435,
+        -0.12778922539433474,
+        1.0
+      ]
+    ]
+  },
+  "alternative_prior": {
+    "classification": "aggregate mouse terminal-phase working posterior",
+    "independent_human_validation": false,
+    "study_count": 1,
+    "observations": 5,
+    "chains": 4,
+    "warmup": 1200,
+    "draws_per_chain": 2000,
+    "diagnostics_thresholds_met": true,
+    "divergences": 0,
+    "max_rhat": 1.0032969706420112,
+    "min_bulk_ess": 1155.1955477005538,
+    "min_tail_ess": 855.3310585609509,
+    "rate_h_median_CI95": [
+      0.0015957493005332203,
+      0.0013334654997176443,
+      0.001799944506292457
+    ],
+    "terminal_half_life_h_median_CI95": [
+      434.3709756479378,
+      385.09364415045496,
+      519.8088594858372
+    ],
+    "priors": {
+      "log_Cref": "Normal(log(100 nmol/L),3)",
+      "log_rate": "Normal(log(.002 /h),1.0)",
+      "sigma_log": "HalfNormal(1.0)",
+      "justification": "investigator regularisation; not literature-derived"
+    },
+    "hierarchy": "not fitted: one aggregate curve cannot estimate population/study variability"
+  },
+  "prior_sensitivity": {
+    "relative_median_rate_change": -0.0005621902014181224,
+    "scope": "two stated prior choices, not an exhaustive robustness proof"
+  }
+}

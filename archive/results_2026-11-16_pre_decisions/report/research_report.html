@@ -1,0 +1,172 @@
+<!doctype html><html lang="en">
+<meta charset="utf-8"><title>InflammaPBPK research report</title>
+<style>
+body{font-family:system-ui,sans-serif;max-width:1100px;
+margin:3rem auto;line-height:1.6;color:#182736}
+table{border-collapse:collapse}
+td,th{padding:.5rem;border:1px solid #ccd3dc}
+img{max-width:100%}
+pre{white-space:pre-wrap;background:#f2f5f8;padding:1rem}
+section{margin:2rem 0}
+</style>
+<h1>InflammaPBPK research report</h1>
+<p><strong>Exploratory; disease-informed superiority remains inconclusive.</strong></p><h2>Held-out healthy-trial summary comparison</h2><table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>endpoint</th>
+      <th>value</th>
+      <th>predicted</th>
+      <th>relative_error_percent</th>
+      <th>unit</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>AUC_inf</td>
+      <td>2534000.0</td>
+      <td>2.023643e+06</td>
+      <td>-20.140371</td>
+      <td>ng*h/mL</td>
+    </tr>
+    <tr>
+      <td>Cmax</td>
+      <td>3809.0</td>
+      <td>3.220000e+03</td>
+      <td>-15.463376</td>
+      <td>ng/mL</td>
+    </tr>
+    <tr>
+      <td>AUC_0_336</td>
+      <td>1023000.0</td>
+      <td>8.957307e+05</td>
+      <td>-12.440792</td>
+      <td>ng*h/mL</td>
+    </tr>
+  </tbody>
+</table><h2>Evidence and caveats</h2><pre># Scientific findings — Chunk 3
+
+**The central hypothesis remains inconclusive. Disease-informed PBPK superiority
+has not been demonstrated.** There are zero usable independent human tissue
+observations in the acquired modelling dataset. No patient-level tissue values,
+doses, inflammation grades or ratios were fabricated from study abstracts.
+
+## Answers to the eight scientific questions
+
+1. **Does disease physiology improve independent tissue predictions?** Unknown;
+   not evaluable with the acquired data. ATLAS (PMID 25670812) and Yoshihara
+   (PMID 28945638) are verified tissue-study identities/abstracts, but individual
+   assay-normalised observations and full treatment histories were not retrieved.
+   Reported study enrolment (30 and 25) is not the count of usable independent
+   validation observations; that count is **0**.
+2. **Magnitude of improvement?** Not estimable. No human tissue effect estimate,
+   interval or favourable endpoint is selected. A limited conventional plasma
+   model underpredicts held-out healthy-trial AUC_inf by 20.1%,
+   Cmax by 15.5%, and AUC_0_336 by 12.4%.
+   These are summary-endpoint discrepancies, not disease-versus-standard effects.
+3. **Does improvement persist on unseen studies?** Tissue transfer is unknown.
+   Only one disjoint registered human trial supplies held-out aggregate plasma
+   endpoints. These correlated summaries cannot estimate between-study heterogeneity
+   or patient-level prediction intervals. Calibration and validation have different
+   arm-level weight descriptors (65 kg median versus 78.5 kg mean) and immunogenicity
+   contexts; no causal adjustment is inferred from two studies.
+4. **Which mechanisms contribute?** Within hypothetical ranges, transport and
+   target assumptions alter colon exposure, while uptake/recycling/degradation
+   also affect outputs. These are model sensitivities, not experimental causal
+   contributions. On the synthetic free-colon endpoint, standard-generated data
+   favour standard transport and disease-generated data favour disease transport.
+   Plasma differences between C and D are small and do not uniformly favour D.
+   These conditional results cannot demonstrate clinical improvement.
+5. **Which mechanisms are poorly identifiable?** SC plasma cannot separately
+   identify absolute F, CL and V: simultaneous scaling leaves the curve unchanged.
+   Fixing ka permits apparent CL/F and V/F to match two aggregate endpoints, but
+   leaves zero residual degrees of freedom. In the illustrative whole-body design,
+   five log sensitivities have practical rank 4 at relative threshold 1e-3 for
+   serum only and also for serum plus free-colon outputs. This threshold-based
+   numerical result is not a structural proof. A synthetic plasma profile leaves
+   colon PS weakly constrained and uptake at the specified bound; no precise
+   human mechanism estimates are reported.
+6. **Sufficient data to demonstrate novelty?** No. Whole-body transport, lymph and
+   FcRn are established mechanisms. The current observations do not test independent
+   IBD physiology transfer. The full prior-art audit remains incomplete.
+7. **Generalisation to infliximab?** Not demonstrated. No independent infliximab
+   validation dataset was model-ready, and drug-specific binding, FcRn, ADA and
+   IV dosing/covariate records were not established. A shared physiological layout
+   or a generic IV simulation is not cross-biologic tissue validation.
+8. **Missing evidence?** Independent study/subject-identified adalimumab and
+   infliximab serum/tissue time histories; dose/regimen and timing; inflammation
+   severity and bowel segment; biopsy recovery/dilution/normalisation and analyte;
+   molecule-specific kinetics; externally measured disease physiology; and
+   donor-aware expression/protein calibration before quantitative integration.
+
+## Actual reduced-model results
+
+The healthy-Humira aggregate fit gives **CL/F = 0.01977 L/h** and
+**V/F = 9.744 L**, conditional on ka=0.0219 h^-1 from the same
+source PopPK article. They are apparent parameters, not absolute CL/V. Two fitted
+parameters and two correlated aggregate calibration endpoints cannot establish an
+uncertainty distribution. No human parameter CIs or population prediction bands
+are reported. Published validation CIs describe arm GLSMs, not patient prediction.
+
+A separate mouse 7E3 terminal-window likelihood uses **five aggregate time points**
+from one selected profile (&gt;=168 h), avoiding duplicate figure/cohort pooling.
+The reduced Bayesian terminal half-life median is
+**434.1 h**, with a working 95% credible
+interval **386.6–509.3 h**.
+Four sequential chains had 0 divergences, max R-hat
+1.00, minimum bulk ESS 1308 and minimum tail ESS
+1255. Both stated priors met thresholds; median rate changed by
+-0.056% between them.
+This is a proper reduced-model posterior under a working independent-log-error
+likelihood, **not a human PBPK posterior** or a population variability estimate.
+Unknown animal-level correlation and radiolabel/assay limitations remain. In-sample
+PPC coverage is not external predictive calibration. Priors are explicitly broad
+investigator regularisation, not fabricated literature-informed human kinetics.
+
+## Sensitivity and complexity
+
+Local sensitivities, 8 Morris trajectories and first/total-order Sobol estimates
+(N=128 versus N=64) were executed on a hypothetical three-parameter subspace,
+using 669 distinct global/Morris forward points.
+Largest N64-to-N128 total-index change was
+0.036; uncertainty bands remain substantial,
+so full convergence is not asserted. Other physiology is fixed; rankings are
+range- and model-dependent. Terminal half-life and instantaneous elimination/serum
+ratio in this analysis are dynamic descriptors, not clinical NCA clearance.
+
+AICc penalises **estimated** parameters. The real mouse 8-point one-/two-exponential
+benchmark uses identical fit windows and includes residual sigma in k. It is an
+in-sample complexity example, not IBD validation. Synthetic A–E candidates have
+identical one-gain calibration budgets; fixed unverified mechanisms do not become
+validated merely because AICc does not count them as estimated parameters. A/B
+have no colon-specific operator and receive no fabricated tissue predictions.
+F is excluded from quantitative comparisons.
+
+## Transcriptomic context
+
+TAURUS was verified as *A longitudinal single-cell atlas of anti-tumour necrosis
+factor treatment in inflammatory bowel disease* (DOI 10.1038/s41590-024-01994-8;
+PMC11519010). Its data statement links raw and processed data to Zenodo
+10.5281/zenodo.13768607. Zenodo metadata retrieval was denied by the current proxy;
+file sizes and donor matrix schema were not verified, and no large raw download
+was attempted. No expression analysis, differential-expression claim or numeric
+RNA-to-protein conversion is reported. TNF, TNFRSF1A/B, FCGRT, B2M, endothelial
+markers and pathways remain candidate donor-aware contextual analyses after
+processed data access and annotation review.
+</pre><h2>Software and parameter provenance</h2><pre>{
+  &quot;python&quot;: &quot;3.12.15&quot;,
+  &quot;software_versions&quot;: {
+    &quot;inflammappbpk&quot;: &quot;0.1.0&quot;,
+    &quot;numpy&quot;: &quot;2.5.4&quot;,
+    &quot;scipy&quot;: &quot;1.18.1&quot;,
+    &quot;pandas&quot;: &quot;2.3.3&quot;,
+    &quot;matplotlib&quot;: &quot;3.11.2&quot;,
+    &quot;streamlit&quot;: &quot;1.67.0&quot;,
+    &quot;plotly&quot;: &quot;6.9.0&quot;,
+    &quot;numpyro&quot;: &quot;0.19.0&quot;,
+    &quot;jax&quot;: &quot;0.6.2&quot;,
+    &quot;SALib&quot;: &quot;1.6.0&quot;
+  },
+  &quot;source_tree_sha256&quot;: &quot;63575537cc07109f0389a19d449221fc2c3a836d4ac173815b08319a55a32c63&quot;,
+  &quot;parameter_registry_sha256&quot;: &quot;d502e33ee07ae5affb1ecbea143b3cc6f616b09459a07e8924b092fa578b6646&quot;,
+  &quot;git_revision&quot;: &quot;7e6cacb9abfea5c9efa9b3099eca45fb7807a923&quot;
+}</pre><section><h2>01_whole_body_architecture</h2><p>Implemented architecture schematic; numerical model, not anatomical validation</p><img alt="Implemented architecture schematic; numerical model, not anatomical validation" src="../figures/01_whole_body_architecture.svg"></section><section><h2>02_intestinal_submodel</h2><p>Hypothesis-generating regional model schematic</p><img alt="Hypothesis-generating regional model schematic" src="../figures/02_intestinal_submodel.svg"></section><section><h2>03_fcrn_recycling</h2><p>Implemented reduced mechanism; human rates are not calibrated</p><img alt="Implemented reduced mechanism; human rates are not calibrated" src="../figures/03_fcrn_recycling.svg"></section><section><h2>04_tnf_tmdd</h2><p>Implemented effective-binding schematic, uncalibrated target kinetics</p><img alt="Implemented effective-binding schematic, uncalibrated target kinetics" src="../figures/04_tnf_tmdd.svg"></section><section><h2>05_adalimumab_plasma_pk</h2><p>Aggregate-parameter model curve; no observed time-course validation</p><img alt="Aggregate-parameter model curve; no observed time-course validation" src="../figures/05_adalimumab_plasma_pk.svg"></section><section><h2>06_intestinal_exposure</h2><p>Uncalibrated exploratory whole-body simulation</p><img alt="Uncalibrated exploratory whole-body simulation" src="../figures/06_intestinal_exposure.svg"></section><section><h2>07_regional_transport_hypothesis</h2><p>Not observed inflamed/non-inflamed tissue; only PS differs</p><img alt="Not observed inflamed/non-inflamed tissue; only PS differs" src="../figures/07_regional_transport_hypothesis.svg"></section><section><h2>08_conventional_and_disease_models</h2><p>Synthetic comparison; identical one-gain calibration budgets</p><img alt="Synthetic comparison; identical one-gain calibration budgets" src="../figures/08_conventional_and_disease_models.svg"></section><section><h2>09_observed_vs_predicted</h2><p>In-sample aggregate mouse fit; not independent human validation</p><img alt="In-sample aggregate mouse fit; not independent human validation" src="../figures/09_observed_vs_predicted.svg"></section><section><h2>10_parameter_sensitivity</h2><p>Hypothetical ranges, N=128; confidence bands and convergence caveats retained</p><img alt="Hypothetical ranges, N=128; confidence bands and convergence caveats retained" src="../figures/10_parameter_sensitivity.svg"></section><section><h2>11_identifiability</h2><p>Asymptotic profile threshold qualified for n=5; SVD rank is tolerance-dependent</p><img alt="Asymptotic profile threshold qualified for n=5; SVD rank is tolerance-dependent" src="../figures/11_identifiability.svg"></section><section><h2>12_bayesian_posteriors</h2><p>Conditional on five aggregate mouse points and stated priors; not human PBPK</p><img alt="Conditional on five aggregate mouse points and stated priors; not human PBPK" src="../figures/12_bayesian_posteriors.svg"></section><section><h2>13_predictive_uncertainty</h2><p>Training-data PPC; not clinical prediction interval or external coverage</p><img alt="Training-data PPC; not clinical prediction interval or external coverage" src="../figures/13_predictive_uncertainty.svg"></section><section><h2>14_infliximab_evidence_gap</h2><p>Evidence-gap panel, not a fabricated validation curve</p><img alt="Evidence-gap panel, not a fabricated validation curve" src="../figures/14_infliximab_evidence_gap.svg"></section><section><h2>15_mechanism_ablation</h2><p>Synthetic generating-model dependence; all plasma and tissue endpoints retained</p><img alt="Synthetic generating-model dependence; all plasma and tissue endpoints retained" src="../figures/15_mechanism_ablation.svg"></section></html>

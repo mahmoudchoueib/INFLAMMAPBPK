@@ -1,0 +1,154 @@
+{
+  "classification": "SYNTHETIC STRUCTURAL COUNTEREXAMPLE; CLINICAL NOVELTY UNESTABLISHED",
+  "reference_parameters": {
+    "influx": 0.15,
+    "exit": 0.2,
+    "binding": 0.8,
+    "dissociation": 0.1,
+    "internalisation": 0.05,
+    "recovery": 0.7,
+    "blood_fraction": 0.05,
+    "bound_detection": 1.0
+  },
+  "rate_units": "1/day",
+  "concentration_units": "hypothetical tissue-equivalent ug/mL",
+  "input": {
+    "half_life_day": 26,
+    "initial_plasma": 20,
+    "horizon_day": 56,
+    "initial_tissue": "empty",
+    "status": "prescribed terminal-phase driver"
+  },
+  "family_members": 41,
+  "free_auc_fold_range": 3.2497160124891793,
+  "max_biopsy_difference": 3.197442310920451e-14,
+  "max_balance_error": 2.1316282072803006e-13,
+  "robustness_cases": 12,
+  "robustness_auc_fold_range": [
+    2.814837416310968,
+    3.5698014311440955
+  ],
+  "biopsy_only_sensitivity": {
+    "rank": 4,
+    "parameters": 5,
+    "singular_values": [
+      2.547913423590555,
+      0.7322015260657326,
+      0.08221227000731314,
+      0.010430640773151529,
+      4.6985399122202666e-11
+    ]
+  },
+  "biopsy_plus_free_sensitivity": {
+    "rank": 5,
+    "parameters": 5,
+    "singular_values": [
+      2.746218397223142,
+      0.9338103234636995,
+      0.6327740759413306,
+      0.08059999191183612,
+      0.006759612650045601
+    ]
+  },
+  "unknown_assay_biopsy_sensitivity": {
+    "rank": 5,
+    "parameters": 7,
+    "singular_values": [
+      3.646950191842997,
+      0.9061319620951445,
+      0.3586213954223463,
+      0.03242580824759796,
+      0.004402227885368112,
+      4.3786666322037406e-11,
+      4.208927376453502e-13
+    ]
+  },
+  "unknown_assay_plus_free_sensitivity": {
+    "rank": 6,
+    "parameters": 7,
+    "singular_values": [
+      3.7153468908637093,
+      1.1536128354104729,
+      0.8893077599848278,
+      0.33226015441999074,
+      0.030174976044297686,
+      0.0036014977234198053,
+      3.2619367089457815e-11
+    ]
+  },
+  "candidate_free_sample_day": 28.0,
+  "noise_assumptions": {
+    "cv": 0.15,
+    "floor_ug_mL": 0.1,
+    "status": "hypothetical, independent errors"
+  },
+  "noise_sensitivity": [
+    {
+      "cv": 0.1,
+      "noise_floor": 0.05,
+      "best_day": 42.0,
+      "worst_case_separation": 6.687686719431424
+    },
+    {
+      "cv": 0.1,
+      "noise_floor": 0.1,
+      "best_day": 28.0,
+      "worst_case_separation": 6.375341453514405
+    },
+    {
+      "cv": 0.1,
+      "noise_floor": 0.5,
+      "best_day": 21.0,
+      "worst_case_separation": 2.9070667999028994
+    },
+    {
+      "cv": 0.15,
+      "noise_floor": 0.05,
+      "best_day": 42.0,
+      "worst_case_separation": 4.773052186862765
+    },
+    {
+      "cv": 0.15,
+      "noise_floor": 0.1,
+      "best_day": 28.0,
+      "worst_case_separation": 4.3103400364636295
+    },
+    {
+      "cv": 0.15,
+      "noise_floor": 0.5,
+      "best_day": 21.0,
+      "worst_case_separation": 2.632500458255436
+    },
+    {
+      "cv": 0.3,
+      "noise_floor": 0.05,
+      "best_day": 42.0,
+      "worst_case_separation": 2.392568463513672
+    },
+    {
+      "cv": 0.3,
+      "noise_floor": 0.1,
+      "best_day": 42.0,
+      "worst_case_separation": 2.3865260934313826
+    },
+    {
+      "cv": 0.3,
+      "noise_floor": 0.5,
+      "best_day": 28.0,
+      "worst_case_separation": 1.954151586202373
+    }
+  ],
+  "limits": [
+    "All local rates and assay fractions are hypothetical",
+    "Equal detection of free and bound drug is assumed for the counterexample",
+    "Local rank holds assay quantities known and assumes calibrated free readout",
+    "No saturable target, receptor occupancy, trafficking or efficacy model",
+    "External plasma forcing has no tissue-to-plasma feedback",
+    "Separation score is not power, a p-value or a patient sampling recommendation",
+    "Published aggregate tissue medians were not used as individual training data"
+  ],
+  "code_sha256": {
+    "src/inflammappbpk/tissue_exposure.py": "50b35cb8e63eb751d78c096172877f7618200e542d03a4515c71294f98ca7fc5",
+    "scripts/tissue_identifiability.py": "b3509439e40860149460b4d1d6528f4adf5b4c122154b0ac3a161ae0a5bf5a7f"
+  }
+}

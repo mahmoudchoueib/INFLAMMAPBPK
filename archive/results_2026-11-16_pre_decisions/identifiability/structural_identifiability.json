@@ -1,0 +1,34 @@
+{
+  "IV_one_compartment": {
+    "observables": [
+      "D/V",
+      "CL/V"
+    ],
+    "rank": 2,
+    "determinant": "-dose/v**3"
+  },
+  "SC_one_compartment_unknown_F": {
+    "observables": [
+      "FD/V",
+      "CL/V",
+      "ka"
+    ],
+    "rank": 3,
+    "parameters": [
+      "V",
+      "CL",
+      "F",
+      "ka"
+    ],
+    "nullspace": [
+      [
+        "v/f",
+        "cl/f",
+        "1",
+        "0"
+      ]
+    ],
+    "invariance": "(V, CL, F) -> a*(V, CL, F), within F bounds; absolute CL,V,F not separately identifiable",
+    "additional_ambiguity": "absorption versus elimination pole assignment may require prior or IV data"
+  }
+}
