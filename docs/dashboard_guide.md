@@ -51,6 +51,7 @@ successful result, which is not a run of the invalid inputs.
 | Bayesian uncertainty | Stored mouse 7E3 posterior and in-sample predictive data; not a human PBPK posterior. |
 | Model comparison | Stored synthetic A–E comparison; select the generating model. |
 | Experimental validation | One held-out healthy-trial aggregate comparison and evidence gaps. |
+| ASUC clearance lab | Synthetic virtual patient: true infliximab clearance against the published on-treatment estimator and the pre-dose formula. Not a dosing tool. |
 | Literature and parameter provenance | Controls, Model parameters, Datasets and Literature tabs. |
 | Data and system status | Current file presence, source checksums, readable chart data and optional-source availability. |
 | User guide | This guide and its downloadable copy. |
@@ -234,3 +235,14 @@ test and parameter-corner errors and can compare predictions with the exact solv
 Its speed and synthetic accuracy do not validate tissue biology. The diagram above
 the controls explains the workflow; the [milestone report](../research/systemic_tissue_platform_milestone.md)
 records the evidence, data corrections, limitations and reproduction commands.
+
+## ASUC clearance lab
+
+Open **ASUC clearance lab** to simulate one virtual patient with acute severe
+ulcerative colitis. Set the true clearance, the true distribution parameters, the
+dose and an optional salvage dose; the page shows the simulated serum curve, the
+four sampling days, the true clearance over days 0-7 and the clearance returned by
+the PREDICT-UC estimator under the three readings of its fixed Q, with the salvage
+dose entered or left out of the estimator input. The pre-dose formula value is
+shown for the chosen albumin and sex. Everything on the page is synthetic; the
+study protocol, results and limits are in `docs/asuc/`.
