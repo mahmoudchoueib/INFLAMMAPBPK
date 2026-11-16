@@ -18,7 +18,7 @@ See [new research lead](research/discovery_2026-11-11.md) and
 Recreate the screen with `.venv/Scripts/python.exe scripts/research_discovery.py`.
 
 An executable **exploratory** anti-TNF pharmacokinetic research platform with
-baseline, minimal and whole-body PBPK, numerical tests, a 19-page Streamlit
+baseline, minimal and whole-body PBPK, numerical tests, a 20-page Streamlit
 workspace, inference tools and reproducible scientific reports.
 
 The research dashboard opens on a visual **ADME journey** with timeline playback,
@@ -36,14 +36,29 @@ are not clinical validation. See [final verdict](research/final_report.md),
 
 ## Install and run
 
-Python 3.12, Bash and Make are required. From the completed source checkout:
+Python 3.12 and uv are required. Every workflow is a task in `tasks.py`, which
+needs only the standard library; the Makefile delegates to it, so `make <task>`
+and `python tasks.py <task>` are identical. On Windows (no Make or Bash needed):
+
+```powershell
+uv sync --frozen --all-extras
+.venv\Scripts\python.exe tasks.py test        # tests with coverage
+.venv\Scripts\python.exe tasks.py lint        # ruff, ruff format, mypy
+.venv\Scripts\python.exe tasks.py reproduce   # regenerate every recorded result
+.venv\Scripts\python.exe tasks.py dashboard
+```
+
+On Linux, macOS or WSL2:
 
 ```bash
 bash scripts/install.sh
-source scripts/environment.sh
+make test lint
 make reproduce
 make dashboard
 ```
+
+The audit of 16 November 2026 (what reproduced, the issues fixed and timings) is
+in [docs/audit/](docs/audit/).
 
 The installer uses frozen uv.lock dependencies (reference uv 0.13.5). Without uv,
 it bootstraps pinned uv in a local environment. CPU is sufficient. No private data

@@ -7,7 +7,8 @@ PNG by default. Interactive Plotly charts remain available through **Chart
 display**. The Run button is near the top of the sidebar form. Transport and
 three-weight comparisons render when their page opens, without an additional
 hidden action. The navigation contains 15 research pages plus **Data and system
-status** and **User guide**.
+status** and **User guide**. (Count as of 11 November; the dashboard has had 20
+pages since 12 November, see `PAGES` in `dashboard/app.py`.)
 
 The underlying model equations and reference scientific analyses were not changed.
 

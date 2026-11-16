@@ -6,6 +6,11 @@ is an export. GPU support is not required or verified. Bash and GNU Make are use
 by the workflow. Chromium is optional for browser QA. The modelling/scientific
 figures do not require a desktop browser or Kaleido.
 
+Every Make target delegates to `tasks.py` (standard library only). On Windows,
+where Make and Bash are usually absent, run `uv sync --frozen --all-extras` and
+then `.venv\Scripts\python.exe tasks.py <task>` (`test`, `lint`, `reproduce`,
+`dashboard`; `--list` shows all tasks).
+
 From the completed source checkout (or the supplied source archive):
 
 ```bash

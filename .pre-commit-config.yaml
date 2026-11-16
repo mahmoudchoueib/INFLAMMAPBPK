@@ -1,8 +1,10 @@
+# Local hooks use the project environment (activate .venv first), so the tool
+# versions are exactly those pinned in uv.lock. Install with: pre-commit install
 repos:
   - repo: local
     hooks:
       - id: ruff-check
-        name: Ruff check (activate the project environment first)
+        name: Ruff check
         entry: ruff check
         language: system
         types: [python]
@@ -11,3 +13,9 @@ repos:
         entry: ruff format --check
         language: system
         types: [python]
+      - id: mypy
+        name: mypy (strict on the numerical core)
+        entry: mypy src
+        language: system
+        types: [python]
+        pass_filenames: false

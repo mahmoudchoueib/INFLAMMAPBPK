@@ -15,4 +15,6 @@ mkdir -p "$XDG_CACHE_HOME" "$XDG_CONFIG_HOME" "$MPLCONFIGDIR" "$ARVIZ_DATA" \
   "$IPYTHONDIR" "$JUPYTER_DATA_DIR" "$JUPYTER_RUNTIME_DIR"
 if [[ -f "$_inflammappbpk_root/.venv/bin/activate" ]]; then
   source "$_inflammappbpk_root/.venv/bin/activate"
+elif [[ -f "$_inflammappbpk_root/.venv/Scripts/activate" ]]; then
+  source "$_inflammappbpk_root/.venv/Scripts/activate"
 fi
