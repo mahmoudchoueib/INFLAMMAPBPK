@@ -48,7 +48,10 @@ answer matters.
    which patients contributed them. Could you share, by initial dose:
    - the day-3 window clearance (medians and IQR);
    - the number of patients with day-5 and day-7 samples, and how many had only
-     day-1 and day-3 samples (for example because they were discharged);
+     day-1 and day-3 samples (for example because they were discharged). In our
+     simulations a patient with only the first two samples gets an estimate about
+     30% higher than the same patient with all four, so a large difference in
+     this number between the arms could produce the dose effect by itself;
    - the median day-5 and day-7 serum levels, separately for patients with and
      without a salvage dose;
    - sex and weight (the fixed V1 depends on both).
