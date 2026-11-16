@@ -215,12 +215,20 @@ def rank_measurements(
     noise_floor: float = 0.1,
     minimum_gap: float = 1.0,
     target_fold: float = 1.5,
+    *,
+    target_column: str = "free_auc",
+    allowed_channels: Sequence[str] = CHANNELS,
 ) -> tuple[pd.DataFrame, dict[str, Any]]:
     """Greedy maximin discrimination of pairs with different free AUC.
 
     Each channel/day is one assay unit. Scores sum independent squared signal
     separations across selected measurements. Simultaneous channels are allowed;
     minimum_gap applies to distinct sampling days. Costs are abstract user units.
+
+    ``target_column`` names the quantity whose value (last row per candidate) must
+    differ at least ``target_fold``-fold for a pair to count (default: free tissue
+    AUC); ``allowed_channels`` lists the assay columns that may be requested, so
+    the same screen can be reused for other models (for example the ASUC study).
     """
     days = np.asarray(candidate_days, dtype=float)
     if (
@@ -231,7 +239,7 @@ def rank_measurements(
         or days.max() > curves.day.max()
     ):
         raise ValueError("Candidate days must lie within simulated coverage")
-    if not channels or not set(channels) <= set(CHANNELS):
+    if not channels or not set(channels) <= set(allowed_channels):
         raise ValueError("Select at least one supported assay")
     if not np.isfinite([budget, cv, noise_floor, minimum_gap, target_fold]).all():
         raise ValueError("Design settings must be finite")
@@ -247,7 +255,7 @@ def rank_measurements(
     if len(names) < 2:
         return pd.DataFrame(), {"status": "Fewer than two admissible candidates", "pairs": 0}
     groups = {n: curves[curves.candidate == n].sort_values("day") for n in names}
-    auc = {n: float(g.free_auc.iloc[-1]) for n, g in groups.items()}
+    auc = {n: float(g[target_column].iloc[-1]) for n, g in groups.items()}
     pairs = [
         (a, b)
         for a, b in combinations(names, 2)
