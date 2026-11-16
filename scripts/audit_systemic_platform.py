@@ -24,8 +24,16 @@ def main():
         if hashlib.sha256((ROOT / path).read_bytes()).hexdigest() != expected:
             raise RuntimeError("Fit inputs changed: " + path)
     load_surrogate()  # Checks audit, simulator, fit and trained-model fingerprints.
+    # batched=False keeps the per-candidate solves that produced the recorded
+    # 12 November numbers. The faster batched path changes one diagnostic, the
+    # equivalence-family biopsy difference (1.96e-07 -> 9.7e-13, interpolation noise
+    # rather than model behaviour); switching needs the author's approval
+    # (docs/audit/issues.md, A4-01).
     curves, metadata = ensemble(
-        PKParameters(**fit["parameters"]), default_schedule("vedolizumab"), np.linspace(0, 168, 673)
+        PKParameters(**fit["parameters"]),
+        default_schedule("vedolizumab"),
+        np.linspace(0, 168, 673),
+        batched=False,
     )
     ref = curves[curves.candidate == "reference"]
     days = np.array([14, 56, 112])

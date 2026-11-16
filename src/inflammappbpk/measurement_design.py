@@ -11,7 +11,7 @@ import numpy as np
 import pandas as pd
 from scipy.integrate import solve_ivp
 
-from inflammappbpk.systemic import Dose, PKParameters, simulate_pk
+from inflammappbpk.systemic import Dose, PKParameters, simulate_pk, simulate_pk_batch
 from inflammappbpk.tissue_exposure import TissueParameters, equivalent_parameters
 
 CHANNELS = ("plasma", "biopsy", "free", "bound")
@@ -144,18 +144,25 @@ def ensemble(
     doses: Iterable[Dose],
     times: Sequence[float] | np.ndarray,
     plasma_table: pd.DataFrame | None = None,
+    *,
+    batched: bool = True,
 ) -> tuple[pd.DataFrame, pd.DataFrame]:
-    """Simulate every tissue candidate under simulated or measured plasma (times in days)."""
+    """Simulate every tissue candidate under simulated or measured plasma (times in days).
+
+    With simulated plasma all candidates share one systemic solve
+    (``simulate_pk_batch``); ``batched=False`` runs one ``simulate_pk`` per
+    candidate and agrees to solver tolerance (tests/test_performance_regression.py).
+    """
     doses = list(doses)
-    curves, metadata = [], []
-    for name, tissue in tissue_candidates():
-        run = (
-            simulate_pk(parameters, doses, times, tissue)
-            if plasma_table is None
-            else measured_plasma_driver(plasma_table, tissue, times)
-        )
-        curves.append(run.assign(candidate=name))
-        metadata.append({"candidate": name, **asdict(tissue)})
+    candidates = tissue_candidates()
+    if plasma_table is not None:
+        runs = [measured_plasma_driver(plasma_table, tissue, times) for _, tissue in candidates]
+    elif batched:
+        runs = simulate_pk_batch(parameters, doses, times, [tissue for _, tissue in candidates])
+    else:
+        runs = [simulate_pk(parameters, doses, times, tissue) for _, tissue in candidates]
+    curves = [run.assign(candidate=name) for run, (name, _) in zip(runs, candidates, strict=True)]
+    metadata = [{"candidate": name, **asdict(tissue)} for name, tissue in candidates]
     return pd.concat(curves, ignore_index=True), pd.DataFrame(metadata)
 
 

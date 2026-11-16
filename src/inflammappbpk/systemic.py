@@ -119,6 +119,34 @@ def default_schedule(name: str, horizon: float = 168) -> list[Dose]:
     return sorted(doses, key=lambda dose: dose.day)
 
 
+def _prepare(
+    p: PKParameters, doses: Iterable[Dose], times: Sequence[float] | np.ndarray
+) -> tuple[np.ndarray, list[Dose], list[float]]:
+    """Validate inputs; return sample times (day), doses and integration boundaries (day)."""
+    p.validate()
+    t = np.asarray(times, dtype=float)
+    if t.ndim != 1 or not len(t) or not np.isfinite(t).all() or t[0] < 0 or np.any(np.diff(t) <= 0):
+        raise ValueError("Times must be finite, nonnegative and strictly increasing")
+    doses = list(doses)
+    for dose in doses:
+        dose.validate()
+        if p.sc_only_apparent and dose.route != "sc":
+            raise ValueError("Apparent SC parameters cannot be used for IV administration")
+        if dose.route == "sc" and p.absorption <= 0:
+            raise ValueError("SC administration requires an absorption rate")
+    horizon = float(t[-1])
+    boundaries = sorted(
+        {0.0, horizon}
+        | {d.day for d in doses if d.day <= horizon}
+        | {
+            d.day + d.duration_day
+            for d in doses
+            if d.route == "iv" and d.day + d.duration_day <= horizon
+        }
+    )
+    return t, doses, boundaries
+
+
 def simulate_pk(
     p: PKParameters,
     doses: Iterable[Dose],
@@ -152,29 +180,9 @@ def simulate_pk(
     Raises ``RuntimeError`` if any state falls below ``-NEGATIVE_STATE_TOLERANCE``
     or the systemic or local mass balance is violated; states are never clipped.
     """
-    p.validate()
     if tissue is not None:
         tissue.validate()
-    t = np.asarray(times, dtype=float)
-    if t.ndim != 1 or not len(t) or not np.isfinite(t).all() or t[0] < 0 or np.any(np.diff(t) <= 0):
-        raise ValueError("Times must be finite, nonnegative and strictly increasing")
-    doses = list(doses)
-    for dose in doses:
-        dose.validate()
-        if p.sc_only_apparent and dose.route != "sc":
-            raise ValueError("Apparent SC parameters cannot be used for IV administration")
-        if dose.route == "sc" and p.absorption <= 0:
-            raise ValueError("SC administration requires an absorption rate")
-    horizon = float(t[-1])
-    boundaries = sorted(
-        {0.0, horizon}
-        | {d.day for d in doses if d.day <= horizon}
-        | {
-            d.day + d.duration_day
-            for d in doses
-            if d.route == "iv" and d.day + d.duration_day <= horizon
-        }
-    )
+    t, doses, boundaries = _prepare(p, doses, times)
     y = np.zeros(14)
     output = np.empty((len(t), 14))
     written = np.zeros(len(t), dtype=bool)
@@ -202,24 +210,42 @@ def simulate_pk(
             exchange = p.intercompartmental_clearance * (cp - cper)
             elimination = p.clearance * cp + p.vmax * cp / (p.km + cp)
             absorption = p.absorption * depot
-            dy = np.zeros(14)
-            dy[:7] = [
-                rate + p.bioavailability * absorption - elimination - exchange,
-                exchange,
-                -absorption,
-                elimination,
-                (1 - p.bioavailability) * absorption,
-                rate,
-                cp,
-            ]
-            if tissue is not None:
-                free, bound = state[7:9]
-                influx = tissue.influx * cp
-                binding = tissue.binding * free
-                off = tissue.dissociation * bound
-                exit_flux = tissue.exit * free
-                internalisation = tissue.internalisation * bound
-                dy[7:] = [
+            # One allocation per call; arithmetic is unchanged from the original
+            # zeros-and-slice form, so results are bit-identical.
+            if tissue is None:
+                return np.array(
+                    [
+                        rate + p.bioavailability * absorption - elimination - exchange,
+                        exchange,
+                        -absorption,
+                        elimination,
+                        (1 - p.bioavailability) * absorption,
+                        rate,
+                        cp,
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0,
+                        0.0,
+                    ]
+                )
+            free, bound = state[7:9]
+            influx = tissue.influx * cp
+            binding = tissue.binding * free
+            off = tissue.dissociation * bound
+            exit_flux = tissue.exit * free
+            internalisation = tissue.internalisation * bound
+            return np.array(
+                [
+                    rate + p.bioavailability * absorption - elimination - exchange,
+                    exchange,
+                    -absorption,
+                    elimination,
+                    (1 - p.bioavailability) * absorption,
+                    rate,
+                    cp,
                     influx - binding + off - exit_flux,
                     binding - off - internalisation,
                     influx,
@@ -228,18 +254,32 @@ def simulate_pk(
                     free,
                     bound,
                 ]
-            return dy
+            )
 
+        # The continuous interpolant is only built when a sample falls strictly
+        # inside this segment; step selection does not depend on it.
+        inside = (t > start) & (t < end)
         solution = solve_ivp(
-            rhs, (start, end), y, method=method, rtol=rtol, atol=atol, dense_output=True
+            rhs,
+            (start, end),
+            y,
+            method=method,
+            rtol=rtol,
+            atol=atol,
+            dense_output=bool(inside.any()),
         )
         if not solution.success:
             raise RuntimeError(solution.message)
-        inside = (t > start) & (t < end)
         if inside.any():
             output[inside] = solution.sol(t[inside]).T
             written[inside] = True
         y = solution.y[:, -1]
+    _check_output(output, written)
+    return _frame(output, t, p, tissue, balance_rtol)
+
+
+def _check_output(output: np.ndarray, written: np.ndarray) -> None:
+    """Raise on incomplete, non-finite or negative integration output."""
     if not written.all() or not np.isfinite(output).all():
         raise RuntimeError("Incomplete or non-finite integration")
     if output.min() < -NEGATIVE_STATE_TOLERANCE:
@@ -247,25 +287,35 @@ def simulate_pk(
             f"Negative state {output.min():.3g} below -{NEGATIVE_STATE_TOLERANCE:g}; "
             "tighten tolerances or use a stiff method"
         )
-    frame = pd.DataFrame(
-        output,
-        columns=[
-            "central_mg",
-            "peripheral_mg",
-            "depot_mg",
-            "eliminated_mg",
-            "sc_loss_mg",
-            "administered_mg",
-            "plasma_auc",
-            "free",
-            "bound",
-            "local_input",
-            "local_exit",
-            "internalised",
-            "free_auc",
-            "bound_auc",
-        ],
-    )
+
+
+STATE_COLUMNS = (
+    "central_mg",
+    "peripheral_mg",
+    "depot_mg",
+    "eliminated_mg",
+    "sc_loss_mg",
+    "administered_mg",
+    "plasma_auc",
+    "free",
+    "bound",
+    "local_input",
+    "local_exit",
+    "internalised",
+    "free_auc",
+    "bound_auc",
+)
+
+
+def _frame(
+    output: np.ndarray,
+    t: np.ndarray,
+    p: PKParameters,
+    tissue: TissueParameters | None,
+    balance_rtol: float,
+) -> pd.DataFrame:
+    """Build the result table (derived columns and balance checks) from raw states."""
+    frame = pd.DataFrame(output, columns=list(STATE_COLUMNS))
     frame.insert(0, "day", t)
     frame["plasma"] = frame.central_mg / p.central_volume
     frame["total"] = frame.free + frame.bound
@@ -296,3 +346,117 @@ def simulate_pk(
             + (1 - tissue.blood_fraction) * (frame.free + tissue.bound_detection * frame.bound)
         )
     return frame
+
+
+def simulate_pk_batch(
+    p: PKParameters,
+    doses: Iterable[Dose],
+    times: Sequence[float] | np.ndarray,
+    tissues: Sequence[TissueParameters],
+    *,
+    method: str = "DOP853",
+    rtol: float = 1e-10,
+    atol: float = 1e-10,
+    balance_rtol: float = MASS_BALANCE_RTOL,
+) -> list[pd.DataFrame]:
+    """Solve one systemic PK system with many local tissue candidates in a single pass.
+
+    Tissue is one-way coupled to plasma, so the systemic states are shared and the
+    candidates' local states are stacked into one ODE system. Arguments, units,
+    sampling convention and checks are those of ``simulate_pk``; the return value is
+    one ``simulate_pk``-shaped table per element of ``tissues``.
+
+    Step sizes are chosen for the stacked system, so each table agrees with the
+    corresponding separate ``simulate_pk`` call to solver tolerance at the final
+    time (tested to 1e-8 relative) and to interpolant accuracy at interior samples
+    (tested to 1e-5 relative), not bit for bit.
+    """
+    tissues = list(tissues)
+    if not tissues:
+        raise ValueError("At least one tissue parameter set is required")
+    for tissue in tissues:
+        tissue.validate()
+    t, doses, boundaries = _prepare(p, doses, times)
+    count = len(tissues)
+    k_in = np.array([x.influx for x in tissues])
+    k_exit = np.array([x.exit for x in tissues])
+    k_on = np.array([x.binding for x in tissues])
+    k_off = np.array([x.dissociation for x in tissues])
+    k_int = np.array([x.internalisation for x in tissues])
+    size = 7 + 7 * count
+    y = np.zeros(size)
+    output = np.empty((len(t), size))
+    written = np.zeros(len(t), dtype=bool)
+    for index, start in enumerate(boundaries):
+        for dose in doses:
+            if dose.route == "sc" and abs(dose.day - start) < 1e-10:
+                y[2] += dose.amount_mg
+                y[5] += dose.amount_mg
+        at_start = np.isclose(t, start, atol=1e-12, rtol=0)
+        output[at_start] = y
+        written[at_start] = True
+        if index == len(boundaries) - 1:
+            break
+        end = boundaries[index + 1]
+        rate = sum(
+            d.amount_mg / d.duration_day
+            for d in doses
+            if d.route == "iv" and d.day <= start < d.day + d.duration_day
+        )
+
+        def rhs(_: float, state: np.ndarray, rate: float = rate) -> np.ndarray:
+            central, peripheral, depot = state[:3]
+            cp = central / p.central_volume
+            cper = peripheral / p.peripheral_volume
+            exchange = p.intercompartmental_clearance * (cp - cper)
+            elimination = p.clearance * cp + p.vmax * cp / (p.km + cp)
+            absorption = p.absorption * depot
+            dy = np.empty(size)
+            dy[:7] = (
+                rate + p.bioavailability * absorption - elimination - exchange,
+                exchange,
+                -absorption,
+                elimination,
+                (1 - p.bioavailability) * absorption,
+                rate,
+                cp,
+            )
+            local = state[7:].reshape(7, count)
+            free, bound = local[0], local[1]
+            influx = k_in * cp
+            binding = k_on * free
+            off = k_off * bound
+            exit_flux = k_exit * free
+            internalisation = k_int * bound
+            block = dy[7:].reshape(7, count)
+            block[0] = influx - binding + off - exit_flux
+            block[1] = binding - off - internalisation
+            block[2] = influx
+            block[3] = exit_flux
+            block[4] = internalisation
+            block[5] = free
+            block[6] = bound
+            return dy
+
+        inside = (t > start) & (t < end)
+        solution = solve_ivp(
+            rhs,
+            (start, end),
+            y,
+            method=method,
+            rtol=rtol,
+            atol=atol,
+            dense_output=bool(inside.any()),
+        )
+        if not solution.success:
+            raise RuntimeError(solution.message)
+        if inside.any():
+            output[inside] = solution.sol(t[inside]).T
+            written[inside] = True
+        y = solution.y[:, -1]
+    _check_output(output, written)
+    local_states = output[:, 7:].reshape(len(t), 7, count)
+    return [
+        _frame(np.hstack([output[:, :7], local_states[:, :, i]]), t, p, tissue, balance_rtol)
+        for i, tissue in enumerate(tissues)
+    ]

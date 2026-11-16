@@ -5,7 +5,11 @@ import numpy as np
 from inflammappbpk.fcrn.mechanism import FcRn
 from inflammappbpk.physiology.whole_body import illustrative_organs
 from inflammappbpk.tmdd.mechanism import Target
-from inflammappbpk.transport.pores import pore_flux, reflection_flux
+from inflammappbpk.transport.pores import pore_flux_unchecked, reflection_flux
+
+#: Shared inert target for organs without an assigned target (avoids per-call construction).
+_NO_TARGET = Target()
+_PORTAL = frozenset({"spleen", "small_intestine", "colon"})
 
 
 class WholeBody:
@@ -58,6 +62,12 @@ class WholeBody:
                     "membrane_complex",
                 ]
             ]
+        # Flow sums are fixed by the (immutable) organ tuple; precomputing them in the
+        # original summation order keeps the right-hand side bit-identical.
+        self._systemic = sum(o.flow for o in self.organs if o.name != "lung")
+        self._lung = next(o for o in self.organs if o.name == "lung")
+        self._portal_return = sum(p.flow - p.lymph for p in self.organs if p.name in _PORTAL)
+        self._lymph_flow = sum(o.lymph for o in self.organs)
         self.iv_index, self.sc_index = 1, 3
         self.drug_indices = [0, 1, 2, 3]
         for j in self.index.values():
@@ -79,34 +89,31 @@ class WholeBody:
     def rhs(self, time, y):
         d = np.zeros_like(y)
         ca, cv = y[0] / self.va, y[1] / self.vv
-        systemic = sum(o.flow for o in self.organs if o.name != "lung")
-        lung = next(o for o in self.organs if o.name == "lung")
+        systemic = self._systemic
+        lung = self._lung
         pulmonary = systemic + lung.lymph
         jlung = self.index["lung"]
         # Venous -> lung -> arterial; pulmonary lymph returns via venous node.
         d[1] -= pulmonary * cv
         d[jlung] += pulmonary * cv - systemic * y[jlung] / lung.vascular
         d[0] += systemic * y[jlung] / lung.vascular - systemic * ca
-        portal = {"spleen", "small_intestine", "colon"}
+        portal = _PORTAL
         for o in self.organs:
             j = self.index[o.name]
             if o.name != "lung":
                 inflow = o.flow * ca
                 qout = o.flow - o.lymph
                 if o.name == "liver":
-                    qout += sum(p.flow - p.lymph for p in self.organs if p.name in portal)
+                    qout += self._portal_return
                 outflow = qout * y[j] / o.vascular
                 d[j] += inflow - outflow
                 d[self.index["liver"] if o.name in portal else 1] += outflow
             cv_i, ci = y[j] / o.vascular, y[j + 1] / o.interstitial
             if self.transport == "two_pore":
-                flux = sum(
-                    pore_flux(cv_i, ci, o.ps * w, o.lymph * w, sigma)
-                    for w, sigma in [
-                        (1 - o.large_fraction, o.reflection),
-                        (o.large_fraction, o.large_reflection),
-                    ]
-                )
+                small, large = 1 - o.large_fraction, o.large_fraction
+                flux = pore_flux_unchecked(
+                    cv_i, ci, o.ps * small, o.lymph * small, o.reflection
+                ) + pore_flux_unchecked(cv_i, ci, o.ps * large, o.lymph * large, o.large_reflection)
             else:
                 flux = reflection_flux(cv_i, ci, o.ps, o.lymph, o.reflection)
             d[j] -= flux
@@ -121,13 +128,13 @@ class WholeBody:
             d[4] += degrade
             d[5] += recycle  # cumulative flux diagnostic; exclude from drug inventory
             for offset, parameters in [(4, self.soluble), (6, self.membrane)]:
-                target = parameters.get(o.name, Target())
+                target = parameters.get(o.name, _NO_TARGET)
                 binding, turnover, removal = target.rates(ci, y[j + offset], y[j + offset + 1])
                 d[j + 1] -= binding
                 d[j + offset] += turnover - binding
                 d[j + offset + 1] += binding - removal
                 d[4] += removal
-        lymph_flow = sum(o.lymph for o in self.organs)
+        lymph_flow = self._lymph_flow
         returning = lymph_flow * y[2] / self.vl
         d[2] -= returning
         d[1] += returning
