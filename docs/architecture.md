@@ -38,3 +38,24 @@ The package does not implement a validated human physiology database, molecular
 multivalent TNF binding, dynamic IgG turnover, clinical severity-to-permeability,
 RNA-to-protein calibration, IV infusion, a fitted population model, or validated
 infliximab disposition. Dashboard controls do not manufacture those capabilities.
+
+## ASUC infliximab clearance study (`inflammappbpk.asuc`)
+
+A self-contained sub-package in mg/L and days; it shares `units`, `provenance`,
+`paths` and the measurement-design screen with the rest of the package and has no
+dependency on the whole-body or systemic models.
+
+| Module | Role |
+|---|---|
+| `parameters.py` | Loads `data/asuc/parameters.csv` (value, range, unit, source, evidence class) and mirrors it into the main registry. |
+| `pk.py` | Closed-form linear two-compartment kinetics with infusions. |
+| `estimators.py` | The published PREDICT-UC clearance estimator (three readings of Q), the pre-dose albumin formula, and the oracle clearance of a truth model. |
+| `truth_models.py` | Nested truth models M0-M4, vectorised over patients, with one cumulative state per elimination pathway and enforced mass balance. |
+| `observations.py` | Serum assay, faecal supernatant, and assumed CRP/albumin read-outs. |
+| `vpop.py` | Covariates from published cohort summaries, per-patient parameters, virtual trials. |
+| `calibration.py` | ABC rejection on aggregate targets, pre-registered hold-out test, identifiability. |
+| `experiments/` | E1-E4 and the calibration run; each writes tables, figures (PNG and SVG), a summary and `.meta.json` sidecars to `results/asuc/`. |
+
+`scripts/run_asuc.py` runs everything in order; the dashboard page "ASUC clearance
+lab" (`visualisation/asuc_lab.py`) simulates one virtual patient interactively. All
+output is labelled synthetic. Nothing in the sub-package gives dosing advice.

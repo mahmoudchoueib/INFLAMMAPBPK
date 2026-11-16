@@ -98,6 +98,16 @@ python -m inflammappbpk baseline --route sc --dose-nmol 100 --hours 336
 python -m inflammappbpk whole --output results/my_scenario
 ```
 
+The **ASUC infliximab clearance study** (`src/inflammappbpk/asuc/`) asks whether
+the early infliximab clearance used to guide dosing in acute severe ulcerative
+colitis measures drug elimination or partly reflects the estimation method. It is
+synthetic throughout and uses published aggregate data only. `make asuc` (or
+`python tasks.py asuc`, about 50 minutes) regenerates it. Start with the
+[protocol](docs/asuc/protocol.md), written before the experiments, then the
+[results](docs/asuc/results.md), the [one-page clinician
+summary](docs/asuc/clinician_summary.md) and the [questions for the trial
+authors](docs/asuc/questions_for_authors.md).
+
 After analyses exist, `python scripts/generate_figures.py` and
 `python scripts/build_report.py` regenerate presentation artifacts directly.
 The generated report is `results/report/research_report.html`; machine-readable
@@ -114,6 +124,7 @@ evidence-gap panel, not an invented validation plot.
 - `configs/`: frozen analysis choices, source pins and control provenance.
 - `data/benchmarks/`: attributed public aggregate facts; no patient-level records.
 - `data/metadata/`: dataset/parameter registries and missingness/provenance.
+- `data/asuc/`: published aggregate targets and the sourced parameter table of the ASUC study.
 - `scripts/`: acquisition, analysis, figures, reports and clean-install QA.
 - `tests/`: unit, numerical, integration and dashboard tests.
 - `research/`: literature review, novelty audit, manuscript and scientific verdict.

@@ -1,12 +1,42 @@
 # Platform status — updated 16 November 2026
 
 **Audit of 16 November 2026 (branch `audit-and-asuc`).** The codebase was reviewed,
-hardened and optimised; details are in [docs/audit/](docs/audit/). 194 tests pass
-(144 before the audit; none removed or weakened), ruff and mypy pass with strict
-typing on the numerical core, and coverage is 83%. Every headline result
-reproduces exactly and **no previously reported number changed**. The dashboard
-has 20 pages. Nothing here is validated against individual human tissue or
-patient data; all tissue-level output is synthetic.
+hardened and optimised; details are in [docs/audit/](docs/audit/). With the ASUC
+study added, 239 tests pass (144 before the audit; none removed or weakened), ruff
+and mypy pass with strict typing on the numerical core and on all new code, and
+coverage is 88%. Every headline result of the earlier milestones reproduces and
+**no previously reported number changed** at reported precision. The dashboard
+has 21 pages. Nothing here is validated against individual human tissue or
+patient data; all tissue-level and ASUC output is synthetic. A clean install on a
+second machine is still to be verified (see `DECISION_LOG.md`).
+
+## ASUC infliximab clearance study — 16 November 2026
+
+**Synthetic; published aggregate data only; not validated against patients; not
+dosing advice.** Question: is the early infliximab clearance used to guide dosing
+in acute severe ulcerative colitis a property of the patient's drug elimination,
+or partly a product of the estimation method, the sampling schedule and the dose?
+The protocol was committed before any experiment ran.
+
+| Item | Outcome |
+|---|---|
+| E1, estimator artefact | **Supported.** With V1, V2 and Q fixed as printed, the same early levels fit true clearances of 0.20-0.60 L/day; median bias of the day-3 estimate +36%; the estimate falls from day 3 to day 30 with constant true clearance. Only Q = 0.1668 **L/day** can produce the published values. |
+| E2, dose dependence | **Not reproduced.** No mechanism tested (serum TNF, saturable tissue target, faecal loss, inflammation feedback) gives a higher estimate at 10 mg/kg; sink saturation with a literature-scale target is refuted. |
+| Calibration and hold-out | 2-3 of 7 held-out targets predicted; the dose effect and the faecal dose ratio are not. Only the central volume is identified; leak, tissue target and stool recovery are not. |
+| E3, cut-off portability | **Refuted.** Pre-dose (>= 0.627) and on-treatment (>= 0.62 L/day) definitions disagree in 38-54% of virtual patients (kappa -0.01 to 0.28). |
+| E4, failure signatures | Exploratory and uninformative beyond its own assumptions. |
+| Not done | E5 and M5 (both optional). |
+
+Documents: [protocol](docs/asuc/protocol.md), [results](docs/asuc/results.md)
+(including failures and deviations), [clinician summary](docs/asuc/clinician_summary.md),
+[questions for the PREDICT-UC authors](docs/asuc/questions_for_authors.md).
+Regenerate with `python tasks.py asuc` (about 50 minutes). Dashboard page:
+"ASUC clearance lab".
+
+Open points: the dose effect on estimated clearance is unexplained; several
+inputs are assumed because the paper does not state them (infusion duration,
+exact sampling times, assay limits); Ternant 2021, Fasanmade 2009 and Battat 2021
+were available only as abstracts or through a review.
 
 ## Systemic-to-tissue platform — status of 12 November 2026
 
