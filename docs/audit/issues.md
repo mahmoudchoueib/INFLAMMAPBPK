@@ -50,9 +50,10 @@ found.
 
 | ID | Finding |
 |---|---|
-| ENV-01 | `scripts/check_environment.py` fails its `data_tools` check: Windows Application Control blocks pyarrow's `_parquet` DLL ("An Application Control policy has blocked this file"). No project code reads or writes Parquet; only this self-check does. |
+| ENV-01 | `scripts/check_environment.py` fails its `data_tools` check: Windows Smart App Control (state: On) blocks pyarrow's `_parquet` DLL ("An Application Control policy has blocked this file"). No project code reads or writes Parquet; only this self-check does. |
 | ENV-02 | `.pytest_cache` and five `results/quality/pytest-*` temporary directories are not writable or listable by the current user (left by an earlier elevated or sandboxed run). Tests pass; pytest prints a cache warning. |
-| ENV-03 | Four Windows bugchecks 0x133 (DPC_WATCHDOG_VIOLATION) on 11 and 16 November, two of them during `uv sync`. Cause unconfirmed. Work in this audit was committed in small steps for that reason. |
+| ENV-03 | Five Windows bugchecks 0x133 (DPC_WATCHDOG_VIOLATION) on 11 and 16 November, three of them during or just after `uv sync`. Cause unconfirmed. Work in this audit was committed in small steps for that reason. |
+| ENV-04 | A clean environment could not be built from `uv.lock` on this machine: `uv sync` fails with `Access is denied` when renaming downloaded wheels inside its cache (consistent with ENV-01), and the machine has then blue-screened. The lockfile itself is consistent (`uv lock --check`) and the existing environment matches it. Details and ways to close the item are in `reproduction_report.md`. |
 
 ## Open questions for the author
 
