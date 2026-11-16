@@ -1,0 +1,31 @@
+{
+  "external_fraction_within_limits": 1.0,
+  "external_screen_passed": true,
+  "criterion": {
+    "external_endpoint_ratio_range": [
+      0.5,
+      2.0
+    ],
+    "external_fraction_required": 0.8,
+    "meaning": "Exploratory aggregate screening criterion; not clinical equivalence or tissue validation",
+    "do_not_tune_on_external": true
+  },
+  "fitted_parameters": {
+    "clearance": 0.162455539496572,
+    "central_volume": 3.0078211956667578,
+    "peripheral_volume": 1.65,
+    "intercompartmental_clearance": 0.12,
+    "absorption": 0.0,
+    "bioavailability": 1.0,
+    "vmax": 0.265,
+    "km": 0.964,
+    "sc_only_apparent": false
+  },
+  "external_studies": [
+    "NCT02039505",
+    "NCT02038920"
+  ],
+  "clinical_validation": false,
+  "tissue_validation": false,
+  "note": "All failures retained. No model selection or fitting on reserved studies."
+}

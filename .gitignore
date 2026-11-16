@@ -30,3 +30,6 @@ data/external_validation/*
 presentations/**/.build/
 presentations/**/.chart-data-*/
 ~$*
+
+# archived large generated tables stay on disk only
+archive/**/tissue_candidate_trajectories.csv

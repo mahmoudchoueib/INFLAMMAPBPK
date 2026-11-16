@@ -10,6 +10,7 @@ import numpy as np
 import pandas as pd
 from scipy.stats import qmc
 
+from inflammappbpk.provenance import write_metadata
 from inflammappbpk.surrogate import (
     FEATURES,
     OUTPUTS,
@@ -21,6 +22,13 @@ from inflammappbpk.surrogate import (
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results/platform"
+# Model-selection gate applied to the validation split only. These are chosen
+# (assumed) to sit inside the pre-specified test limits in
+# configs/platform_acceptance.json (p95 <= 0.05, max <= 0.15) so that a model which
+# passes selection has margin on the untouched test split. They are not in the
+# acceptance plan itself; see docs/audit/issues.md (A2-07).
+VALIDATION_P95_GATE = 0.04
+VALIDATION_MAX_GATE = 0.12
 
 
 def generate(seed, power):
@@ -53,7 +61,10 @@ def main():
         exponents, coefficients = train(x_train, y_train, degree)
         score = metrics(y_validation, predict(x_validation, exponents, coefficients))
         selection.append({"degree": degree, **score})
-        if score["p95_relative_error"] <= 0.04 and score["max_relative_error"] <= 0.12:
+        if (
+            score["p95_relative_error"] <= VALIDATION_P95_GATE
+            and score["max_relative_error"] <= VALIDATION_MAX_GATE
+        ):
             chosen = (degree, exponents, coefficients)
             break
     if chosen is None:
@@ -129,8 +140,19 @@ def main():
         "reference_fit_sha256": hashlib.sha256(
             (OUT / "vedolizumab_frozen_fit.json").read_bytes()
         ).hexdigest(),
+        "seeds": {
+            "training": plan["training_seed"],
+            "validation": plan["validation_seed"],
+            "test": plan["test_seed"],
+        },
+        "validation_gate": {"p95": VALIDATION_P95_GATE, "max": VALIDATION_MAX_GATE},
     }
     (OUT / "surrogate_audit.json").write_text(json.dumps(report, indent=2))
+    write_metadata(
+        OUT / "surrogate_audit.json",
+        config=ROOT / "configs/platform_acceptance.json",
+        seed=report["seeds"],
+    )
     print(json.dumps(report, indent=2))
     if not passed:
         raise RuntimeError("Surrogate test acceptance failed; retained failure report")

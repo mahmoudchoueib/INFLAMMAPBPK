@@ -109,3 +109,15 @@
   are unproven, and the work is not publication-ready as an IBD validation study.
 - No environment draft/settings changes, deployment, publication, commits or pushes.
   Source/licensing decisions and clinical validation require the authors' further work.
+
+- 2026-11-16, audit (branch `audit-and-asuc`): `INFLAMMAPBPK/` is the authoritative
+  checkout. The parent folder `Project PBPK/` holds an older copy (newest file
+  11 Nov) without the systemic platform; it is treated as archived and was neither
+  modified nor deleted.
+- 2026-11-16: `results/platform/` (generated 12 Nov, git-ignored) was copied to
+  `archive/results_platform_2026-11-12/` before regeneration. Reason: removing the
+  silent state clipping in `systemic.py` and replacing the source-byte surrogate
+  fingerprint with a behavioural one made the recorded surrogate audit stale. The
+  regenerated files match the archived ones exactly in every shared numeric field;
+  new files only add per-pathway elimination columns, seeds and `*.meta.json`
+  run metadata. The 6 MB candidate-trajectory CSV is kept on disk but not tracked.

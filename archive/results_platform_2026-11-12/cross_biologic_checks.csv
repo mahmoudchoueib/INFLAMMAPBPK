@@ -1,0 +1,4 @@
+biologic,endpoint,observed_or_published_reference,prediction,ratio,evaluation_kind,population,source_url,statistic,unit
+adalimumab,steady_state_SC_trough,7.0,7.184017415006911,1.0262882021438444,Label consistency only; cohort overlap unknown,Typical adult Crohn's; Vande Casteele 2019 SC model,https://www.ema.europa.eu/en/documents/product-information/humira-epar-product-information_en.pdf,Reported mean,ug/mL
+ustekinumab,steady_state_SC_trough,3.3,2.592968807567077,0.785748123505175,Label consistency only; cohort overlap unknown,Typical 71.2 kg adult UC; EMA 2019 assessment,https://www.janssenlabels.com/package-insert/product-monograph/prescribing-information/STELARA-pi.pdf,Reported mean,ug/mL
+risankizumab,steady_state_SC_trough,9.29,7.180571822331235,0.7729356105846324,Label consistency only; cohort overlap unknown,Reference adult UC; Thakre 2024 final UC Ph3 model,https://www.medicines.org.uk/emc/product/15011/smpc,Model-predicted median,ug/mL

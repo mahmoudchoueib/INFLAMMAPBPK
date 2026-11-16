@@ -1,0 +1,5 @@
+biologic,max_systemic_mass_error_mg,max_local_balance_error,tissue_status
+vedolizumab,3.410605131648481e-13,1.1368683772161603e-12,Unvalidated local free/bound hypotheses; no integrin trafficking model
+adalimumab,3.410605131648481e-13,1.1368683772161603e-13,Unvalidated local hypotheses; existing whole-body scaffold remains separate
+ustekinumab,3.410605131648481e-13,1.7053025658242404e-13,Unvalidated local free/bound hypotheses
+risankizumab,2.7284841053187847e-12,1.1368683772161603e-12,Unvalidated local free/bound hypotheses

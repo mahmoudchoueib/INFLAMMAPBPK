@@ -9,6 +9,7 @@ import numpy as np
 import pandas as pd
 from scipy.optimize import least_squares
 
+from inflammappbpk.provenance import write_metadata
 from inflammappbpk.systemic import Dose, default_schedule, model_parameters, registry, simulate_pk
 from inflammappbpk.tissue_exposure import TissueParameters
 
@@ -210,6 +211,9 @@ def main():
         "note": "All failures retained. No model selection or fitting on reserved studies.",
     }
     (OUT / "systemic_evaluation.json").write_text(json.dumps(report, indent=2))
+    # Deterministic fit (no random numbers); synthetic=False because published
+    # aggregate observations are compared, under an exploratory screening criterion.
+    write_metadata(OUT / "systemic_evaluation.json", config=plan_path, seed=None, synthetic=False)
     print(json.dumps(report, indent=2))
 
 

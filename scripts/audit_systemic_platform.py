@@ -8,6 +8,7 @@ import numpy as np
 import pandas as pd
 
 from inflammappbpk.measurement_design import ensemble, filter_candidates, rank_measurements
+from inflammappbpk.provenance import write_metadata
 from inflammappbpk.surrogate import load_surrogate
 from inflammappbpk.systemic import PKParameters, default_schedule, registry
 
@@ -133,6 +134,9 @@ def main():
         "acceptance_plan": "configs/platform_acceptance.json",
     }
     (OUT / "five_step_audit.json").write_text(json.dumps(report, indent=2))
+    write_metadata(
+        OUT / "five_step_audit.json", config=ROOT / "configs/platform_acceptance.json", seed=None
+    )
     print(json.dumps(report, indent=2))
     if not all(steps.values()):
         raise RuntimeError("Platform milestone gate failed")

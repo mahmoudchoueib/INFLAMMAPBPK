@@ -2,10 +2,21 @@
 
 Amounts are mg, volumes L, time days; mg/L equals ug/mL. Local tissue states
 are concentration equivalents and do not feed back into systemic mass balance.
+
+Solver choice. The default integrator is the explicit DOP853 method at
+rtol = atol = 1e-10. The systems here are not stiff: the fastest rate in any
+registered model or tissue candidate is below 2 per day against a step limited
+by dose boundaries, and the implicit Radau method agrees to 1e-5 relative
+(tests/test_systemic_platform.py, tests/test_numerics.py). Stiff variants
+should pass ``method="Radau"``, ``"BDF"`` or ``"LSODA"``.
 """
 
+from __future__ import annotations
+
 import json
+from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -14,9 +25,22 @@ from scipy.integrate import solve_ivp
 from inflammappbpk.paths import project_root
 from inflammappbpk.tissue_exposure import TissueParameters
 
+#: Largest tolerated negative state (mg or ug/mL equivalent) before an error is raised.
+NEGATIVE_STATE_TOLERANCE = 1e-6
+#: Default relative mass-balance tolerance (configs/platform_acceptance.json, numerics).
+MASS_BALANCE_RTOL = 1e-6
+
 
 @dataclass(frozen=True)
 class PKParameters:
+    """Two-compartment PK with optional first-order SC absorption and saturable loss.
+
+    Units: clearance and intercompartmental_clearance L/day; central_volume and
+    peripheral_volume L; absorption 1/day; bioavailability fraction in (0, 1];
+    vmax mg/day; km ug/mL. ``sc_only_apparent`` marks CL/F and V/F estimates that
+    must not be used for IV administration.
+    """
+
     clearance: float
     central_volume: float
     peripheral_volume: float
@@ -27,7 +51,7 @@ class PKParameters:
     km: float = 1.0
     sc_only_apparent: bool = False
 
-    def validate(self):
+    def validate(self) -> None:
         values = [v for k, v in asdict(self).items() if k != "sc_only_apparent"]
         if not np.isfinite(values).all() or min(values) < 0:
             raise ValueError("PK parameters must be finite and nonnegative")
@@ -39,12 +63,18 @@ class PKParameters:
 
 @dataclass(frozen=True)
 class Dose:
+    """One administration: start time (day), amount (mg), route and infusion length (day).
+
+    IV doses are zero-order infusions of positive duration (default 30 min); SC doses
+    are instantaneous depot additions (duration 0).
+    """
+
     day: float
     amount_mg: float
     route: str = "iv"
     duration_day: float = 0.5 / 24
 
-    def validate(self):
+    def validate(self) -> None:
         if not np.isfinite([self.day, self.amount_mg, self.duration_day]).all():
             raise ValueError("Dose values must be finite")
         if self.day < 0 or self.amount_mg <= 0 or self.duration_day < 0:
@@ -57,16 +87,22 @@ class Dose:
             raise ValueError("SC dose must have zero infusion duration")
 
 
-def registry():
-    return json.loads((project_root() / "data/metadata/systemic_models.json").read_text("utf-8"))
+def registry() -> dict[str, Any]:
+    """Sourced systemic model registry (data/metadata/systemic_models.json)."""
+    result: dict[str, Any] = json.loads(
+        (project_root() / "data/metadata/systemic_models.json").read_text("utf-8")
+    )
+    return result
 
 
-def model_parameters(name):
+def model_parameters(name: str) -> PKParameters:
+    """Published typical-value parameters for a registered biologic (units as PKParameters)."""
     spec = registry()[name]
     return PKParameters(**spec["parameters"])
 
 
-def default_schedule(name, horizon=168):
+def default_schedule(name: str, horizon: float = 168) -> list[Dose]:
+    """Registered induction plus maintenance doses starting on or before ``horizon`` (day)."""
     spec = registry()[name]["schedule"]
     doses = [Dose(**item) for item in spec["induction"]]
     maintenance = spec.get("maintenance")
@@ -85,18 +121,36 @@ def default_schedule(name, horizon=168):
 
 def simulate_pk(
     p: PKParameters,
-    doses,
-    times,
+    doses: Iterable[Dose],
+    times: Sequence[float] | np.ndarray,
     tissue: TissueParameters | None = None,
     *,
-    method="DOP853",
-    rtol=1e-10,
-    atol=1e-10,
-):
+    method: str = "DOP853",
+    rtol: float = 1e-10,
+    atol: float = 1e-10,
+    balance_rtol: float = MASS_BALANCE_RTOL,
+) -> pd.DataFrame:
     """Integrate every infusion boundary explicitly, including overlapping infusions.
 
-    Requested points at SC events use the post-injection depot. Plasma is continuous
-    for the supported routes, so trough samples at infusion starts remain predose.
+    Arguments: ``times`` in days (finite, nonnegative, strictly increasing); doses in
+    mg; ``rtol``/``atol`` are solver tolerances (atol in mg or ug/mL equivalents);
+    ``balance_rtol`` is the relative mass-balance tolerance.
+
+    Returns one row per requested time. Amount columns are mg, ``plasma`` is ug/mL,
+    ``plasma_auc`` is ug*day/mL, local tissue columns are tissue-equivalent ug/mL
+    (``free_auc``/``bound_auc`` in ug*day/mL). Elimination is reported per pathway:
+    ``eliminated_linear_mg`` (CL x plasma AUC), ``eliminated_saturable_mg``
+    (Michaelis-Menten) and ``sc_loss_mg`` (non-bioavailable SC fraction).
+
+    Sampling convention. Plasma is continuous for both routes, so a sample at an
+    infusion start time is the predose (trough) value and a sample at the infusion
+    end is the peak. A sample at an SC injection time reports the post-injection
+    depot; plasma there is still the predose value. Doses starting after the last
+    requested time are ignored; an infusion still running at the last time is
+    integrated up to it.
+
+    Raises ``RuntimeError`` if any state falls below ``-NEGATIVE_STATE_TOLERANCE``
+    or the systemic or local mass balance is violated; states are never clipped.
     """
     p.validate()
     if tissue is not None:
@@ -141,13 +195,13 @@ def simulate_pk(
             if d.route == "iv" and d.day <= start < d.day + d.duration_day
         )
 
-        def rhs(_, state):
+        def rhs(_: float, state: np.ndarray, rate: float = rate) -> np.ndarray:
             central, peripheral, depot = state[:3]
-            cp = max(central, 0.0) / p.central_volume
-            cper = max(peripheral, 0.0) / p.peripheral_volume
+            cp = central / p.central_volume
+            cper = peripheral / p.peripheral_volume
             exchange = p.intercompartmental_clearance * (cp - cper)
             elimination = p.clearance * cp + p.vmax * cp / (p.km + cp)
-            absorption = p.absorption * max(depot, 0.0)
+            absorption = p.absorption * depot
             dy = np.zeros(14)
             dy[:7] = [
                 rate + p.bioavailability * absorption - elimination - exchange,
@@ -186,8 +240,13 @@ def simulate_pk(
             output[inside] = solution.sol(t[inside]).T
             written[inside] = True
         y = solution.y[:, -1]
-    if not written.all() or not np.isfinite(output).all() or output.min() < -1e-6:
-        raise RuntimeError("Incomplete or nonphysical integration")
+    if not written.all() or not np.isfinite(output).all():
+        raise RuntimeError("Incomplete or non-finite integration")
+    if output.min() < -NEGATIVE_STATE_TOLERANCE:
+        raise RuntimeError(
+            f"Negative state {output.min():.3g} below -{NEGATIVE_STATE_TOLERANCE:g}; "
+            "tighten tolerances or use a stiff method"
+        )
     frame = pd.DataFrame(
         output,
         columns=[
@@ -221,6 +280,16 @@ def simulate_pk(
     frame["local_balance_error"] = (
         frame.total + frame.local_exit + frame.internalised - frame.local_input
     )
+    # Linear elimination is CL x integral(plasma); the remainder is the saturable pathway.
+    frame["eliminated_linear_mg"] = p.clearance * frame.plasma_auc
+    frame["eliminated_saturable_mg"] = frame.eliminated_mg - frame.eliminated_linear_mg
+    scale = max(1.0, float(frame.administered_mg.max()))
+    if frame.systemic_balance_error_mg.abs().max() > balance_rtol * scale:
+        raise RuntimeError("Systemic mass balance violated beyond tolerance")
+    if frame.local_balance_error.abs().max() > balance_rtol * max(
+        1.0, float(frame.local_input.max())
+    ):
+        raise RuntimeError("Local tissue balance violated beyond tolerance")
     if tissue is not None:
         frame["biopsy"] = tissue.recovery * (
             tissue.blood_fraction * frame.plasma

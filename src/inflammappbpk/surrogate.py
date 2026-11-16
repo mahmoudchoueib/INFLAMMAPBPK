@@ -3,37 +3,57 @@
 This approximates a specific simulator and schedule, never patient outcomes.
 """
 
+from __future__ import annotations
+
 import hashlib
 import itertools
 import json
+from collections.abc import Sequence
 from dataclasses import replace
 
 import numpy as np
 
 from inflammappbpk.paths import project_root
-from inflammappbpk.systemic import PKParameters, default_schedule, simulate_pk
+from inflammappbpk.systemic import PKParameters, default_schedule, registry, simulate_pk
 from inflammappbpk.tissue_exposure import TissueParameters
 
 FEATURES = ("clearance", "central_volume", "influx", "exit", "binding", "internalisation")
 OUTPUTS = ("plasma_auc", "free_auc", "bound_auc", "plasma")
 
 
-def simulator_fingerprint():
-    root = project_root()
-    paths = [
-        "src/inflammappbpk/systemic.py",
-        "src/inflammappbpk/tissue_exposure.py",
-        "data/metadata/systemic_models.json",
-    ]
-    return hashlib.sha256(b"".join((root / p).read_bytes() for p in paths)).hexdigest()
+#: Fixed probe points (log2 multipliers) used to fingerprint simulator behaviour.
+_PROBES = (
+    (0.0, 0.0, 0.0, 0.0, 0.0, 0.0),
+    (1.0, -1.0, 0.5, -0.5, 1.0, -1.0),
+    (-1.0, 1.0, -0.5, 0.5, -1.0, 1.0),
+)
 
 
-def reference_parameters():
+def simulator_fingerprint() -> str:
+    """Behavioural fingerprint of the simulator the surrogate approximates.
+
+    SHA-256 over the systemic model registry content and the simulator endpoints at
+    three fixed probe points, rounded to nine significant digits. It changes when the
+    numerics, parameters or schedule change, but not for comments, type hints or
+    line endings (the previous source-byte hash was invalidated by any edit).
+    """
+    probes = [[f"{value:.8e}" for value in simulator_endpoints(point)] for point in _PROBES]
+    payload = json.dumps({"registry": registry(), "probes": probes}, sort_keys=True)
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def reference_parameters() -> PKParameters:
+    """Frozen development-fit vedolizumab parameters (results/platform)."""
     path = project_root() / "results/platform/vedolizumab_frozen_fit.json"
     return PKParameters(**json.loads(path.read_text())["parameters"])
 
 
-def simulator_endpoints(log2_multipliers):
+def simulator_endpoints(log2_multipliers: Sequence[float] | np.ndarray) -> np.ndarray:
+    """Exact day-168 endpoints for six log2 multipliers of FEATURES.
+
+    Returns OUTPUTS: plasma AUC (ug*day/mL), free and bound tissue AUC
+    (tissue-equivalent ug*day/mL) and plasma concentration (ug/mL).
+    """
     x = np.asarray(log2_multipliers, dtype=float)
     if x.shape != (6,) or not np.isfinite(x).all():
         raise ValueError("Expected six finite log2 multipliers")

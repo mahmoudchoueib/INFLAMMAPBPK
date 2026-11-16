@@ -1,0 +1,67 @@
+{
+  "status": "passed",
+  "steps": {
+    "1_vedolizumab_systemic": true,
+    "2_systemic_to_tissue": true,
+    "3_four_biologic_modules": true,
+    "4_constrained_measurement_selection": true,
+    "5_synthetic_surrogate": true
+  },
+  "scope": "Functional research milestone; clinical and tissue validation remain false",
+  "clinical_validation": false,
+  "tissue_validation": false,
+  "measurement_experiment": {
+    "kind": "Synthetic expected-observation experiment; not patients or a power study",
+    "compatible_before": 20,
+    "compatible_after": 6,
+    "free_auc_before": [
+      1484.2070693241592,
+      5119.327164721397
+    ],
+    "free_auc_after": [
+      1840.6179612889887,
+      2946.366184910137
+    ],
+    "free_auc_unit": "ug*day/mL (hypothetical tissue-equivalent)",
+    "fold_before": 3.449200095140705,
+    "fold_after": 1.6007483610812916,
+    "reference_retained": true,
+    "equivalent_family_biopsy_max_difference": 1.9584161492502972e-07,
+    "equivalent_family_free_auc_fold": 3.4373410236304887,
+    "selected": [
+      {
+        "order": 1,
+        "channel": "free",
+        "day": 28.0,
+        "cost": 2.0,
+        "worst_pair_separation": 2.0055840613863722
+      },
+      {
+        "order": 2,
+        "channel": "free",
+        "day": 56.0,
+        "cost": 2.0,
+        "worst_pair_separation": 2.86086362754155
+      }
+    ],
+    "design": {
+      "status": "Ranked",
+      "pairs": 95,
+      "remaining_budget": 0.0,
+      "free_auc_min": 1484.2070693241592,
+      "free_auc_max": 5119.327164721397,
+      "meaning": "Finite candidate-set, greedy independent-noise screen; not clinical power"
+    },
+    "total_only_design": {
+      "status": "Available assays do not resolve the limiting candidate pair under these assumptions",
+      "pairs": 95,
+      "remaining_budget": 4.0,
+      "free_auc_min": 1484.2070693241592,
+      "free_auc_max": 5119.327164721397,
+      "meaning": "Finite candidate-set, greedy independent-noise screen; not clinical power"
+    },
+    "limits": "Finite candidate grid; known synthetic truth; ideal expected assay values; noise assumption 15% CV plus 0.1 ug/mL; no target-engagement inference"
+  },
+  "source_parameter_registry": "data/metadata/systemic_models.json",
+  "acceptance_plan": "configs/platform_acceptance.json"
+}

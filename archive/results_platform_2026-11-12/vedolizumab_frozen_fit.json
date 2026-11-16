@@ -1,0 +1,35 @@
+{
+  "parameters": {
+    "clearance": 0.162455539496572,
+    "central_volume": 3.0078211956667578,
+    "peripheral_volume": 1.65,
+    "intercompartmental_clearance": 0.12,
+    "absorption": 0.0,
+    "bioavailability": 1.0,
+    "vmax": 0.265,
+    "km": 0.964,
+    "sc_only_apparent": false
+  },
+  "reference_parameters": {
+    "clearance": 0.159,
+    "central_volume": 3.19,
+    "peripheral_volume": 1.65,
+    "intercompartmental_clearance": 0.12,
+    "absorption": 0.0,
+    "bioavailability": 1.0,
+    "vmax": 0.265,
+    "km": 0.964,
+    "sc_only_apparent": false
+  },
+  "plan_sha256": "5da7dd9633ab07517f28e36ee4e5989587a2ac5ffe8ea5483c1c03ebfc8ec643",
+  "development_study": "Kobayashi2019 150 mg; n=3 aggregate means",
+  "profile_fit_points": 8,
+  "aggregate_fit_points": 6,
+  "optimizer_success": true,
+  "cost": 0.021467931038188295,
+  "limitations": "Descriptive two-parameter aggregate fit; no patient-level uncertainty",
+  "input_hashes": {
+    "data\\benchmarks\\vedolizumab_digitised_profiles.csv": "d90b422617451482da73b29088cfdfac0a0b89b17ec4996168ec16e22635f619",
+    "data\\benchmarks\\vedolizumab_japanese_aggregate_pk.csv": "5ecb0243a296e2283117b5d7a9aa00a4db9bfcdd3530b828564c73f77c663145"
+  }
+}

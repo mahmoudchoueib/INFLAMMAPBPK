@@ -1,0 +1,68 @@
+{
+  "passed": true,
+  "model": "Supervised log-endpoint polynomial regression",
+  "degree": 2,
+  "features": [
+    "clearance",
+    "central_volume",
+    "influx",
+    "exit",
+    "binding",
+    "internalisation"
+  ],
+  "outputs": [
+    "plasma_auc",
+    "free_auc",
+    "bound_auc",
+    "plasma"
+  ],
+  "train_count": 1024,
+  "validation_count": 256,
+  "test_count": 256,
+  "test": {
+    "p95_relative_error": 0.022201961507651958,
+    "max_relative_error": 0.09488133921244613,
+    "median_relative_error": 0.004486064636752551,
+    "per_output_p95": {
+      "plasma_auc": 0.00872607210931059,
+      "free_auc": 0.011334532749780302,
+      "bound_auc": 0.012092388015435662,
+      "plasma": 0.03206181295482807
+    }
+  },
+  "corner_stress": {
+    "p95_relative_error": 0.11827169337284582,
+    "max_relative_error": 0.12442459670207828,
+    "median_relative_error": 0.022695870741546942,
+    "per_output_p95": {
+      "plasma_auc": 0.03763965970768383,
+      "free_auc": 0.055970570958395915,
+      "bound_auc": 0.05852770375680767,
+      "plasma": 0.1222555715439921
+    }
+  },
+  "validation_selection": [
+    {
+      "degree": 2,
+      "p95_relative_error": 0.022313119718380233,
+      "max_relative_error": 0.10946029143127567,
+      "median_relative_error": 0.0047332399937655145,
+      "per_output_p95": {
+        "plasma_auc": 0.007909943559637866,
+        "free_auc": 0.013435298636162163,
+        "bound_auc": 0.014546140570566524,
+        "plasma": 0.03666278326167344
+      }
+    }
+  ],
+  "batch_speedup": 17578.458921004098,
+  "exact_32_endpoint_seconds": 0.8246934000053443,
+  "surrogate_32_endpoint_seconds": 4.69149999844376e-05,
+  "benchmark_note": "Exact solver requests only endpoint; no dense trajectory overhead",
+  "scope": "Fixed vedolizumab research schedule; six log-multipliers in [0.5, 2]; synthetic endpoint regression",
+  "domain": "Each multiplier in [0.5, 2]; fixed 168-day schedule",
+  "clinical_evidence": "None; synthetic simulator approximation only",
+  "model_sha256": "11f1532604901f33045e2309b18ea98be2f3d783f51003dcd24d4496accedb3f",
+  "simulator_sha256": "40771b9bf47d65fc5330fbe0734c8480f08dcaa635700ca8ccfe358e1d82a23f",
+  "reference_fit_sha256": "7e51cd04423b8f11064a75e01aa174a81067ae63fa8d06f310d678c5586871a9"
+}

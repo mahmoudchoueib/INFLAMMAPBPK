@@ -1,5 +1,6 @@
 """Piecewise stiff integration with right-continuous bolus events (nmol, h)."""
 
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -40,7 +41,28 @@ class Trajectory:
         return self.amounts[self.names.index(name)]
 
 
-def simulate(model: Model, times, doses=(), *, method="BDF", rtol=1e-8, atol=1e-10):
+#: Largest tolerated negative state relative to max(1, largest state) before raising.
+NEGATIVE_STATE_RTOL = 1e-6
+
+
+def simulate(
+    model: Model,
+    times: Sequence[float] | np.ndarray,
+    doses: Iterable[Dose] = (),
+    *,
+    method: str = "BDF",
+    rtol: float = 1e-8,
+    atol: float = 1e-10,
+) -> Trajectory:
+    """Integrate ``model`` between bolus events with a stiff solver (default BDF).
+
+    Units follow the model (whole-body, baseline and minimal models: nmol and h).
+    ``times`` must start at zero and increase strictly. Bolus events are
+    right-continuous: a sample at a dose time is the post-dose state. ``atol`` is
+    in state units. Raises ``RuntimeError`` on solver failure or if any state is
+    more negative than ``NEGATIVE_STATE_RTOL * max(1, largest state)``; states
+    are never clipped.
+    """
     times = np.asarray(times, dtype=float)
     if times.ndim != 1 or len(times) < 2 or not np.isfinite(times).all():
         raise ValueError("At least two finite observation times required")
@@ -73,4 +95,9 @@ def simulate(model: Model, times, doses=(), *, method="BDF", rtol=1e-8, atol=1e-
         result[:, mask] = sol.y[:, :-1]
         y = sol.y[:, -1]
         nfev += sol.nfev
+    floor = -NEGATIVE_STATE_RTOL * max(1.0, float(np.abs(result).max()))
+    if result.min() < floor:
+        raise RuntimeError(
+            f"Negative state {result.min():.3g} below {floor:.3g}; tighten tolerances"
+        )
     return Trajectory(times, result, model.names, nfev)
