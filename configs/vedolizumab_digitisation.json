@@ -1,0 +1,28 @@
+{
+  "source": "Parikh 2026 supplement Figure S1; observed circles reproducing Kobayashi 2019",
+  "source_doi": "10.1007/s40262-026-01682-w",
+  "original_study_doi": "10.1002/jcph.1307",
+  "image_path": "data/raw/tissue_identifiability/image1.tiff",
+  "image_size": [1431, 575],
+  "method": "Visually selected centres of observed filled circles; axes calibrated linearly in time and log10 concentration. Lines and bands are not observations.",
+  "pixel_uncertainty": 2,
+  "time_origin": "Plot study day 1 is simulation time zero; unrounded digitised times retained. Predose circles near day 15/43 mapped to 14/42 days before infusion; early postdose circles mapped to study sampling window 2-24h when pixel resolution cannot resolve exact time.",
+  "panels": [
+    {
+      "dose_mg": 150,
+      "n": 3,
+      "split": "development",
+      "x_axis": [[183, 0], [607, 160]],
+      "y_axis": [[446, -1], [53, 2]],
+      "points": [[186,90,"post_first"],[207,130,"ordinary"],[223,146,"pre_second"],[228,86,"post_second"],[260,129,"ordinary"],[297,168,"pre_third"],[298,75,"post_third"],[337,131,"ordinary"],[374,162,"ordinary"],[443,236,"ordinary"],[517,289,"ordinary"],[591,332,"ordinary"],[665,434,"ordinary"]]
+    },
+    {
+      "dose_mg": 300,
+      "n": 6,
+      "split": "within_study_check",
+      "x_axis": [[900,0],[1323,160]],
+      "y_axis": [[453,-1],[52,3]],
+      "points": [[903,152,"post_first"],[940,185,"pre_second"],[940,148,"post_second"],[977,184,"ordinary"],[1014,202,"pre_third"],[1014,141,"post_third"],[1054,177,"ordinary"],[1090,194,"ordinary"],[1159,233,"ordinary"],[1233,284,"ordinary"],[1307,322,"ordinary"],[1381,370,"ordinary"]]
+    }
+  ]
+}

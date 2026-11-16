@@ -1,8 +1,30 @@
 # InflammaPBPK
 
+**Tissue-exposure research lab:** open Experimental validation for an assay-aware
+synthetic counterexample, measurement-design screen and newly extracted systemic
+PK benchmarks. See [the protocol](research/tissue_exposure_protocol.md) for the
+derivation, findings and limits. Run `python scripts/tissue_identifiability.py`
+to regenerate the research artifacts.
+
+Windows dashboard: run `powershell -File scripts/run_dashboard.ps1` and open
+**http://127.0.0.1:8501**. The ADME journey now includes an offline rotatable
+canvas simulation, a system diagram, and a reproducible hypothesis screen.
+Playback now runs in the browser without periodic page redraws; pause to update
+the detailed snapshot. **Biologic selection** compares nine UC/Crohn's therapies
+using sourced terminal-phase references and downloadable PK evidence. Only the
+existing anti-TNF scaffold has whole-body tissue simulations.
+See [new research lead](research/discovery_2026-11-11.md) and
+[tissue literature update](research/literature_update_2026-11-11.md).
+Recreate the screen with `.venv/Scripts/python.exe scripts/research_discovery.py`.
+
 An executable **exploratory** anti-TNF pharmacokinetic research platform with
-baseline, minimal and whole-body PBPK, numerical tests, a 17-page Streamlit
+baseline, minimal and whole-body PBPK, numerical tests, a 19-page Streamlit
 workspace, inference tools and reproducible scientific reports.
+
+The research dashboard opens on a visual **ADME journey** with timeline playback,
+a body exposure map, linked plasma/tissue curves and a conservative drug inventory.
+Visible sidebar navigation includes **Data sources and priorities**, with current
+file availability, original-source links and prioritised acquisition packages.
 
 **Scientific verdict:** disease-informed tissue prediction improvement is
 inconclusive. There are zero usable independent human tissue observations and no
@@ -39,6 +61,13 @@ on loopback. It does not deploy or publish anything.
 
 ## Separate workflows
 
+The **Systemic-to-tissue platform** runs sourced systemic models for vedolizumab,
+adalimumab, ustekinumab and risankizumab, connects simulated or measured plasma to
+exploratory tissue hypotheses, ranks constrained assays, and includes an audited
+synthetic vedolizumab surrogate. See the [five-step milestone and reproduction
+instructions](research/systemic_tissue_platform_milestone.md). Clinical qualification
+and human tissue validation remain outstanding.
+
 ```bash
 make check
 make data
@@ -64,7 +93,7 @@ evidence-gap panel, not an invented validation plot.
 
 - `src/inflammappbpk/`: ODEs, transport, FcRn/TMDD, inference, observation models,
   validated scenario inputs and CLI.
-- `dashboard/app.py`: Streamlit/Plotly application with 15 evidence-aware sections.
+- `dashboard/app.py`: Streamlit/Plotly application with 20 evidence-aware sections.
 - The dashboard also includes a user guide, data readiness checks, and PNG graphs
   that work without the interactive chart renderer. A reference graph loads automatically.
 - `configs/`: frozen analysis choices, source pins and control provenance.

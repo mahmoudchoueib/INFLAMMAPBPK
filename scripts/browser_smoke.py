@@ -26,8 +26,7 @@ def main():
         page.goto(args.url, wait_until='networkidle', timeout=45000)
         page.get_by_role('button', name='Run exploratory simulation', exact=True).click()
         page.get_by_text('Configuration fingerprint:', exact=False).wait_for(timeout=45000)
-        page.get_by_role('combobox').first.click()
-        page.get_by_role('option', name='Plasma pharmacokinetics', exact=True).click()
+        page.get_by_role('radio', name='Plasma pharmacokinetics', exact=True).click()
         page.get_by_role('heading', name='Plasma pharmacokinetics', exact=True).wait_for()
         page.get_by_test_id('stPlotlyChart').first.wait_for(timeout=30000)
         assert page.get_by_test_id('stPlotlyChart').count() > 0

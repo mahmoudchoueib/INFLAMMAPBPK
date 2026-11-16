@@ -1,0 +1,21 @@
+flowchart TD
+    A[Primary papers and supplements] --> B[Source registry: identity, units, assay, rights]
+    B --> C[Measured inputs and explicit assumptions]
+    D[Dose, route, body weight, regional hypothesis] --> E[Validated scenario and fingerprint]
+    C --> E
+    E --> F[Conservative whole-body ODE solver]
+    F --> G[SC depot to lymph to venous blood]
+    G --> H[Lung to arterial blood to organ vascular spaces]
+    H --> I[Free interstitial antibody and lymph return]
+    I --> J[Soluble and membrane TNF binding]
+    H --> K[Endosomal uptake]
+    K --> L[FcRn protection and recycling to blood]
+    K --> M[Degradation and cumulative loss]
+    J --> M
+    F --> N[Mass balance, nonnegativity, numerical checks]
+    F --> O[Assay observation operator: free, bound, homogenate]
+    O --> P[Calibration and separate external validation]
+    F --> Q[Linked ADME animation, curves, inventories]
+    P --> R[Uncertainty and mechanism screening]
+    R --> S[Testable hypotheses and next measurement design]
+    S -. independent new evidence .-> B

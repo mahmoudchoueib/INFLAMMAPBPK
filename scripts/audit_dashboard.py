@@ -15,6 +15,7 @@ from inflammappbpk.validation.readiness import (
 
 ROOT = Path(__file__).resolve().parents[1]
 INFORMATION_PAGES = {
+    "Data sources and priorities",
     "Biologic selection",
     "Target-mediated disposition",
     "Literature and parameter provenance",
@@ -34,8 +35,8 @@ def main():
             failures.extend(str(item.message) for item in app.exception)
             continue
         app.radio(key="chart_display").set_value(display).run()
-        for page in app.selectbox(key="page").options:
-            app.selectbox(key="page").set_value(page).run(timeout=60)
+        for page in app.radio(key="page").options:
+            app.radio(key="page").set_value(page).run(timeout=60)
             charts = len(app.get("image")) + len(app.get("plotly_chart"))
             errors = [str(item.message) for item in app.exception]
             if page not in INFORMATION_PAGES and charts == 0:

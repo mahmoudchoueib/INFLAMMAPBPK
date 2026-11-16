@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 270" role="img" aria-labelledby="title desc">
+<title id="title">Systemic-to-tissue research workflow</title>
+<desc id="desc">Sources and dosing drive systemic plasma. Simulated or measured plasma drives free and bound tissue hypotheses. Assay observations retain compatible models. Available assays and constraints determine useful measurements. A synthetic surrogate approximates fixed-schedule endpoints only.</desc>
+<defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8" fill="#267d86"/></marker></defs>
+<rect width="1080" height="270" rx="14" fill="#f0f7fa"/>
+<g fill="#fff" stroke="#b7d3de" stroke-width="1.5">
+<rect x="20" y="25" width="185" height="90" rx="10"/>
+<rect x="245" y="25" width="185" height="90" rx="10"/>
+<rect x="470" y="25" width="185" height="90" rx="10"/>
+<rect x="695" y="25" width="170" height="90" rx="10"/>
+<rect x="900" y="25" width="160" height="90" rx="10"/>
+<rect x="245" y="170" width="185" height="70" rx="10"/>
+<rect x="470" y="170" width="185" height="70" rx="10"/>
+<rect x="695" y="170" width="365" height="70" rx="10"/>
+</g>
+<g stroke="#267d86" stroke-width="2" fill="none" marker-end="url(#arrow)">
+<path d="M205 70H240"/><path d="M430 70H465"/><path d="M655 70H690"/>
+<path d="M865 70H895"/><path d="M337 115V165"/><path d="M562 170V120"/>
+<path d="M878 170V145H780V120"/><path d="M980 115V165"/>
+</g>
+<g fill="#173f54" font-family="Arial,sans-serif" text-anchor="middle">
+<g font-size="16" font-weight="700">
+<text x="112" y="53">Sources + dosing</text><text x="337" y="53">Systemic PK</text>
+<text x="562" y="53">Tissue hypotheses</text><text x="780" y="53">Assay model</text>
+<text x="980" y="53">Exposure range</text><text x="337" y="197">Fast surrogate</text>
+<text x="562" y="197">Measured plasma</text><text x="878" y="197">Measurement selection</text>
+</g>
+<g font-size="12">
+<text x="112" y="78">Population · units · provenance</text><text x="112" y="96">Development / reserved studies</text>
+<text x="337" y="78">IV infusion · SC · repeat doses</text><text x="337" y="96">Plasma concentration vs time</text>
+<text x="562" y="78">Free ↔ bound · transport · loss</text><text x="562" y="96">Exploratory local coupling</text>
+<text x="780" y="78">Recovery · blood admixture</text><text x="780" y="96">Compare observations</text>
+<text x="980" y="78">Compatible models</text><text x="980" y="96">Not a confidence interval</text>
+<text x="337" y="219">Synthetic fixed-schedule endpoints</text><text x="562" y="219">Alternative input · no extrapolation</text>
+<text x="878" y="219">Assays · cost · timing · noise → rank useful evidence</text>
+</g></g></svg>

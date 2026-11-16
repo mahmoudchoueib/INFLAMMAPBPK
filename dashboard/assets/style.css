@@ -1,0 +1,23 @@
+.research-hero {background:linear-gradient(110deg,#102c40 0%,#15475a 68%,#176f76 100%);color:#edfaff;border-radius:18px;padding:28px 32px;margin:4px 0 24px;position:relative;overflow:hidden;}
+.research-hero:after {content:"";position:absolute;width:270px;height:270px;border:1px solid #6bd5d530;border-radius:50%;right:-65px;top:-130px;box-shadow:0 0 0 36px #66cbcc0a,0 0 0 72px #66cbcc08;pointer-events:none;}
+.research-hero .kicker {color:#6cddda;text-transform:uppercase;font-size:11px;letter-spacing:2px;font-weight:700;}
+.research-hero h1 {font-size:32px;line-height:1.22;letter-spacing:-.8px;color:#fff;margin:8px 0 10px;font-weight:650;}
+.research-hero p {max-width:800px;font-size:14px;line-height:1.7;color:#c5dce7;margin:0;}
+.brand-top {font-size:11px;letter-spacing:1.8px;font-weight:700;color:#5c7d8f;margin-bottom:14px;text-transform:uppercase;}
+.status-strip {display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px;align-items:center;}
+.status-pill {font-size:11px;font-weight:600;border-radius:20px;padding:5px 11px;background:#e8f4f2;color:#146f68;}
+.status-pill.amber {background:#fbf1dc;color:#896719;}
+.run-context {font-size:12px;color:#5d7889;line-height:1.6;}
+.stage-note {padding:14px 18px;border-left:3px solid #0e9488;background:#eff8f7;border-radius:0 10px 10px 0;color:#365f6b;font-size:13px;line-height:1.65;min-height:100px;}
+.stage-note strong {color:#194c5b;display:block;font-size:15px;margin-bottom:5px;}
+.evidence-card {border:1px solid #dce6ed;background:#fff;border-radius:14px;padding:18px 20px;min-height:180px;}
+.evidence-card .tag {font-size:10px;letter-spacing:1px;text-transform:uppercase;color:#087f84;font-weight:700;}
+.evidence-card h3 {font-size:17px;color:#193e52;margin:9px 0;}
+.evidence-card p {font-size:13px;line-height:1.6;color:#537282;margin:6px 0;}
+.evidence-card .limit {font-size:12px;color:#946b25;border-top:1px solid #edf1f5;padding-top:10px;margin-top:12px;}
+.sidebar-foot {font-size:11px;line-height:1.7;color:#a0bac8;padding:12px 2px;}
+.st-key-workspace_navigation label {padding:6px 8px;border-radius:7px;}
+.st-key-workspace_navigation label:has(input:checked) {background:#244d62;}
+.st-key-journey_canvas svg,.st-key-anatomy_canvas svg {width:100%;height:auto;display:block;}
+.st-key-journey_canvas {background:#f6fafc;border-radius:12px;padding:8px;}
+@media(max-width:700px){.research-hero{padding:22px;}.research-hero h1{font-size:26px;}.evidence-card{min-height:0;}}

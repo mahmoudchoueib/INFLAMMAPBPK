@@ -849,7 +849,7 @@ requires-dist = [
     { name = "salib", specifier = ">=1.5,<2" },
     { name = "scanpy", marker = "extra == 'bioinformatics'", specifier = ">=1.11,<2" },
     { name = "scipy", specifier = ">=1.14,<2" },
-    { name = "streamlit", marker = "extra == 'visualisation'", specifier = ">=1.40,<2" },
+    { name = "streamlit", marker = "extra == 'visualisation'", specifier = ">=1.67,<2" },
     { name = "sympy", specifier = ">=1.13,<2" },
 ]
 provides-extras = ["inference", "bioinformatics", "visualisation"]

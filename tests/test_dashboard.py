@@ -13,12 +13,14 @@ def test_all_dashboard_pages_and_default_simulation(display):
     app = AppTest.from_file(str(ROOT / "dashboard/app.py"), default_timeout=40).run()
     assert not app.exception
     assert "simulation" in app.session_state
-    assert len(app.get("image")) == 1  # A graph must be visible before the first form submission.
+    assert len(app.get("plotly_chart")) == 3  # The ADME workspace opens with a real simulation.
     app.radio(key="chart_display").set_value(display).run()
     assert app.session_state["simulation"]["summary"]["max_mass_error_nmol"] < 1e-6
-    pages = app.selectbox(key="page").options
-    assert len(pages) == 17
+    pages = app.radio(key="page").options
+    assert len(pages) == 20
     live_graphs = {
+        "Systemic-to-tissue platform",
+        "ADME journey",
         "Project overview",
         "Whole-body physiology",
         "Plasma pharmacokinetics",
@@ -35,13 +37,13 @@ def test_all_dashboard_pages_and_default_simulation(display):
         "Experimental validation": "results/validation/human_summary_validation.csv",
     }
     for page in pages:
-        app.selectbox(key="page").set_value(page).run(timeout=40)
+        app.radio(key="page").set_value(page).run(timeout=40)
         assert not app.exception, page
         if page in live_graphs or (page in stored_graphs and (ROOT / stored_graphs[page]).exists()):
             chart_type = "image" if display == "Static images" else "plotly_chart"
             assert len(app.get(chart_type)) > 0, page
         if page == "Literature and parameter provenance":
-            assert [tab.label for tab in app.tabs] == [
+            assert [tab.label for tab in app.tabs][:4] == [
                 "Controls",
                 "Model parameters",
                 "Datasets",
@@ -70,18 +72,18 @@ def test_dashboard_transport_comparison():
     app.selectbox(key="disease").set_value("regional_hypothesis")
     app.number_input(key="p_permeability").set_value(3.0)
     app.button(key="run_simulation").click().run(timeout=40)
-    app.selectbox(key="page").set_value("Intestinal inflammation model").run()
+    app.radio(key="page").set_value("Intestinal inflammation model").run()
     assert not app.exception
-    assert len(app.get("image")) >= 1
+    assert len(app.get("plotly_chart")) >= 1
 
 
 def test_target_occupancy_and_failed_run_preserves_snapshot():
     app = AppTest.from_file(str(ROOT / "dashboard/app.py"), default_timeout=40).run()
     app.number_input(key="p_soluble_target").set_value(0.5)
     app.button(key="run_simulation").click().run(timeout=40)
-    app.selectbox(key="page").set_value("Target-mediated disposition").run()
+    app.radio(key="page").set_value("Target-mediated disposition").run()
     assert not app.exception
-    assert app.get("image")
+    assert app.get("plotly_chart")
     fingerprint = app.session_state["simulation"]["summary"]["configuration_sha256"]
     app.number_input(key="p_permeability").set_value(3)
     app.button(key="run_simulation").click().run(timeout=40)
@@ -93,4 +95,33 @@ def test_guide_shortcut_is_accessible():
     app = AppTest.from_file(str(ROOT / "dashboard/app.py"), default_timeout=40).run()
     next(b for b in app.button if b.label == "How to use this dashboard").click().run()
     assert not app.exception
-    assert app.selectbox(key="page").value == "User guide"
+    assert app.radio(key="page").value == "User guide"
+
+
+def test_journey_scrubbing_stages_and_repeated_dose():
+    app = AppTest.from_file(str(ROOT / "dashboard/app.py"), default_timeout=40).run()
+    app.slider(key="journey_frame").set_value(120).run()
+    result = app.session_state["simulation"]
+    expected = result["curves"].iloc[120]
+    assert app.metric[0].value == f"{expected.plasma_nmol_L:.2f}"
+    app.get("segmented_control")[0].set_value("Elimination").run()
+    assert not app.exception
+    assert any("no separate urinary" in block.value for block in app.get("html"))
+    app.number_input(key="p_dose_count").set_value(2)
+    app.button(key="run_simulation").click().run(timeout=40)
+    app.slider(key="journey_frame").set_value(240).run()
+    assert not app.exception
+    assert app.session_state["simulation"]["curves"].administered_nmol.iloc[-1] > 500
+
+
+def test_evidence_catalogue_search_and_presence_filter():
+    app = AppTest.from_file(str(ROOT / "dashboard/app.py"), default_timeout=40).run()
+    app.radio(key="page").set_value("Data sources and priorities").run()
+    app.text_input(key="source_search").set_value("7E3").run()
+    assert not app.exception
+    shown = app.dataframe[0].value
+    assert not shown.empty
+    assert shown.astype(str).apply(lambda s: s.str.contains("7E3", case=False)).any(axis=1).all()
+    app.get("segmented_control")[0].set_value("Missing locally").run()
+    assert not app.exception
+    assert app.dataframe[0].value["Available here"].ne("Present").all()

@@ -1,0 +1,50 @@
+{
+  "vedolizumab": {
+    "target": "alpha4beta7 integrin",
+    "population": "Typical adult UC; Rosario 2015 structural reference",
+    "structure": "Two compartments, linear plus Michaelis-Menten elimination",
+    "parameters": {"clearance": 0.159, "central_volume": 3.19, "peripheral_volume": 1.65, "intercompartmental_clearance": 0.12, "vmax": 0.265, "km": 0.964},
+    "parameter_source": "https://doi.org/10.1111/apt.13243",
+    "locator": "Rosario 2015 Table 2; Vmax mg/day; Km ug/mL; CL/Q L/day; volumes L",
+    "allowed_routes": ["iv"],
+    "mechanism_limit": "Empirical nonlinear systemic elimination; not a receptor occupancy model",
+    "tissue_status": "Unvalidated local free/bound hypotheses; no integrin trafficking model",
+    "schedule": {"induction": [{"day": 0, "amount_mg": 300}, {"day": 14, "amount_mg": 300}, {"day": 42, "amount_mg": 300}], "maintenance": {"start_day": 98, "interval_day": 56, "amount_mg": 300, "route": "iv", "duration_day": 0.020833333333333332}}
+  },
+  "adalimumab": {
+    "target": "TNF",
+    "population": "Typical adult Crohn's; Vande Casteele 2019 SC model",
+    "structure": "One compartment with first-order SC absorption; apparent parameters",
+    "parameters": {"clearance": 0.330, "central_volume": 7.8, "peripheral_volume": 1.0, "intercompartmental_clearance": 0, "absorption": 0.343, "bioavailability": 1.0, "sc_only_apparent": true},
+    "parameter_source": "https://doi.org/10.1093/ecco-jcc/jjz050",
+    "locator": "Primary abstract; SC-only CL and V treated as apparent; F=1 is a mathematical convention, not measured absolute bioavailability; inactive peripheral volume=1 L has no effect",
+    "allowed_routes": ["sc"],
+    "mechanism_limit": "Linear empirical systemic model; no fitted TNF binding or ADA dynamics",
+    "tissue_status": "Unvalidated local hypotheses; existing whole-body scaffold remains separate",
+    "schedule": {"induction": [{"day": 0, "amount_mg": 160, "route": "sc", "duration_day": 0}, {"day": 14, "amount_mg": 80, "route": "sc", "duration_day": 0}], "maintenance": {"start_day": 28, "interval_day": 14, "amount_mg": 40, "route": "sc", "duration_day": 0}}
+  },
+  "ustekinumab": {
+    "target": "IL-12/23 p40",
+    "population": "Typical 71.2 kg adult UC; EMA 2019 assessment",
+    "structure": "Two compartments with linear elimination and first-order SC absorption",
+    "parameters": {"clearance": 0.186, "central_volume": 3.01, "peripheral_volume": 1.43, "intercompartmental_clearance": 0.157, "absorption": 0.142, "bioavailability": 0.872},
+    "parameter_source": "https://www.ema.europa.eu/en/documents/variation-report/stelara-h-c-958-ii-0071-epar-assessment-report-variation_en.pdf",
+    "locator": "Page 21/161, final UC population PK model; rates per day; volumes L; CL/Q L/day",
+    "allowed_routes": ["iv", "sc"],
+    "mechanism_limit": "Empirical systemic PK; p40 target engagement not calibrated",
+    "tissue_status": "Unvalidated local free/bound hypotheses",
+    "schedule": {"induction": [{"day": 0, "amount_mg": 390, "route": "iv", "duration_day": 0.041666666666666664}], "maintenance": {"start_day": 56, "interval_day": 56, "amount_mg": 90, "route": "sc", "duration_day": 0}}
+  },
+  "risankizumab": {
+    "target": "IL-23 p19",
+    "population": "Reference adult UC; Thakre 2024 final UC Ph3 model",
+    "structure": "Two compartments with linear elimination and first-order SC absorption",
+    "parameters": {"clearance": 0.269, "central_volume": 4.56, "peripheral_volume": 2.79, "intercompartmental_clearance": 0.254, "absorption": 0.187, "bioavailability": 0.830},
+    "parameter_source": "https://doi.org/10.1002/cpt.3330",
+    "locator": "Table 1, Final UC Ph3 population estimate column; no covariate multipliers applied",
+    "allowed_routes": ["iv", "sc"],
+    "mechanism_limit": "Empirical systemic PK; p19 binding and efficacy not inferred",
+    "tissue_status": "Unvalidated local free/bound hypotheses",
+    "schedule": {"induction": [{"day": 0, "amount_mg": 1200, "route": "iv", "duration_day": 0.08333333333333333}, {"day": 28, "amount_mg": 1200, "route": "iv", "duration_day": 0.08333333333333333}, {"day": 56, "amount_mg": 1200, "route": "iv", "duration_day": 0.08333333333333333}], "maintenance": {"start_day": 84, "interval_day": 56, "amount_mg": 360, "route": "sc", "duration_day": 0}}
+  }
+}

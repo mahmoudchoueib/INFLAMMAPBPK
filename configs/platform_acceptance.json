@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "recorded_date": "2026-11-12",
+  "scope": "Research software and model-specific evaluation, not clinical qualification",
+  "data_split": {
+    "development": "Kobayashi Japanese mild-to-moderate UC, 150 mg: observed S1 profile plus S1 aggregate endpoints",
+    "within_study_check": "Kobayashi 300 mg cohort: reserved from fitting but not an independent study",
+    "external_evaluation": ["NCT02039505 UC", "NCT02038920 CD"],
+    "prior_inspection": "Published endpoints were reviewed descriptively in earlier work; split is fixed before this project's fit, not blinded",
+    "cohort_rule": "No random row splits; same study and profile/summary overlap documented; do not count summary and curve as independent subjects"
+  },
+  "fit": {
+    "estimated_parameters": ["clearance_L_day", "central_volume_L"],
+    "fixed_parameters": "Rosario 2015 Vp, Q, Vmax and Km; typical reference, no individual covariates",
+    "objective": "Equal total weight to log-profile residuals and log-aggregate residuals; descriptive fit, no inferential confidence intervals",
+    "bounds": {"clearance_L_day": [0.05, 0.5], "central_volume_L": [1.5, 6.0]}
+  },
+  "evaluation": {
+    "external_endpoint_ratio_range": [0.5, 2.0],
+    "external_fraction_required": 0.8,
+    "meaning": "Exploratory aggregate screening criterion; not clinical equivalence or tissue validation",
+    "do_not_tune_on_external": true
+  },
+  "numerics": {"relative_mass_balance_tolerance": 0.000001, "solver_agreement_rtol": 0.00001},
+  "surrogate": {
+    "scope": "Fixed vedolizumab research schedule; six log-multipliers in [0.5, 2]; synthetic endpoint regression",
+    "training_seed": 1201,
+    "validation_seed": 1202,
+    "test_seed": 1203,
+    "selection": "Polynomial degree chosen on validation only; test used once for final acceptance",
+    "test_p95_relative_error_max": 0.05,
+    "test_max_relative_error_max": 0.15,
+    "batch_speedup_min": 2.0,
+    "out_of_domain": "Reject, never silently extrapolate"
+  }
+}

@@ -1,0 +1,1 @@
+study_id,subject_id,specimen_id,biologic,disease,site,inflammation_scale,inflammation_score,sample_time_iso,dose_history_id,serum_ug_mL,assay_signal,assay_unit,assay_kind,assay_batch,tissue_mass_mg,tissue_volume_uL,total_protein_mg,lysis_volume_uL,dilution_factor,recovery_fraction,blood_fraction,bound_detection_fraction,lloq,censoring,raw_or_model_adjusted,source,split

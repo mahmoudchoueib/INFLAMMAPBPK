@@ -241,7 +241,13 @@ class Scenario:
             raise ValueError("Regional modifiers require an explicit hypothesis scenario")
 
     def payload(self):
-        return asdict(self)
+        # Equal numeric inputs must share a reproducibility/cache identity (1 == 1.0).
+        return {
+            key: (int(value) if key == "dose_count" else float(value))
+            if key in PARAMETERS
+            else value
+            for key, value in asdict(self).items()
+        }
 
     def fingerprint(self):
         return hashlib.sha256(json.dumps(self.payload(), sort_keys=True).encode()).hexdigest()

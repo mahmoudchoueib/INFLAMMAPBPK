@@ -3,6 +3,7 @@
 import hashlib
 import json
 from dataclasses import replace
+from html import escape
 from pathlib import Path
 
 import numpy as np
@@ -22,10 +23,17 @@ from inflammappbpk.validation.readiness import (
     optional_inventory,
     source_inventory,
 )
+from inflammappbpk.visualisation.biologics import render_biologics
+from inflammappbpk.visualisation.platform import render_platform
 from inflammappbpk.visualisation.static import chart_png
+from inflammappbpk.visualisation.tissue_lab import render_tissue_lab
+from inflammappbpk.visualisation.workspace import render_evidence, render_journey
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = [
+    "ADME journey",
+    "Systemic-to-tissue platform",
+    "Data sources and priorities",
     "Project overview",
     "Whole-body physiology",
     "Biologic selection",
@@ -44,14 +52,17 @@ PAGES = [
     "Data and system status",
     "User guide",
 ]
-st.set_page_config(page_title="InflammaPBPK Research", layout="wide")
-st.title("InflammaPBPK")
-st.caption("Mechanistic research workspace · numerical verification is not biological validation")
-st.warning(
-    (
-        "Exploratory whole-body simulations. Human intestinal "
-        "exposure and infliximab transfer are unvalidated."
-    )
+st.set_page_config(
+    page_title="InflammaPBPK | Research workspace",
+    page_icon=str(ROOT / "dashboard/assets/icon.svg"),
+    layout="wide",
+    initial_sidebar_state="auto",
+)
+st.html(ROOT / "dashboard/assets/style.css")
+st.logo(
+    str(ROOT / "dashboard/assets/logo.svg"),
+    size="large",
+    icon_image=str(ROOT / "dashboard/assets/icon.svg"),
 )
 
 
@@ -59,13 +70,83 @@ def navigate(destination):
     st.session_state["page"] = destination
 
 
-page = st.sidebar.selectbox("Research page", PAGES, key="page", bind="query-params")
-st.sidebar.button("How to use this dashboard", on_click=navigate, args=("User guide",))
-chart_display = st.sidebar.radio(
-    "Chart display",
-    ["Static images", "Interactive"],
-    key="chart_display",
-    help="Static PNG graphs work without an interactive renderer. Interactive adds zoom and hover.",
+navigation_panel, scenario_panel = st.sidebar.tabs(["Workspace", "Scenario"])
+with navigation_panel:
+    st.caption("RESEARCH WORKSPACE")
+    with st.container(key="workspace_navigation"):
+        page = st.radio(
+            "Research page", PAGES, key="page", bind="query-params", label_visibility="collapsed"
+        )
+    st.button(
+        "How to use this dashboard",
+        on_click=navigate,
+        args=("User guide",),
+        icon=":material/help_outline:",
+        width="stretch",
+    )
+    st.html(
+        '<div class="sidebar-foot">EXPLORATORY RESEARCH<br>Mechanistic hypotheses. '
+        "No clinical treatment recommendations.</div>"
+    )
+with scenario_panel:
+    st.caption("Configure inputs, then run to apply.")
+    chart_display = st.radio(
+        "Chart display",
+        ["Static images", "Interactive"],
+        index=1,
+        key="chart_display",
+        help="Interactive charts support hover and zoom. Static images provide PNG exports.",
+    )
+
+DESCRIPTIONS = {
+    "Systemic-to-tissue platform": (
+        "From systemic PK to testable tissue hypotheses",
+        "Simulate four biologics, inspect reserved systemic evidence, compare compatible tissue "
+        "exposures and select measurements that distinguish unresolved mechanisms.",
+    ),
+    "Experimental validation": (
+        "Tissue exposure: what can we identify?",
+        "Test competing tissue mechanisms, explore which assays distinguish them, and "
+        "inspect the evidence needed for independent validation.",
+    ),
+    "Biologic selection": (
+        "Compare UC and Crohn's biologics",
+        "Explore nine therapies, their targets, sourced pharmacokinetics and tissue evidence.",
+    ),
+    "ADME journey": (
+        "From injection to intestinal exposure",
+        "Follow a therapeutic antibody through absorption, distribution, FcRn salvage and "
+        "elimination. Explore whether regional inflammation could change intestinal exposure "
+        "beyond what plasma concentrations reveal.",
+    ),
+    "Data sources and priorities": (
+        "The evidence behind the model",
+        "Inspect what we have, what each source can support, and the next measurements needed "
+        "to test inflammation-informed intestinal PBPK.",
+    ),
+}
+hero_title, hero_description = DESCRIPTIONS.get(
+    page,
+    (
+        page,
+        "Explore the mechanisms, simulation outputs and evidence for anti-TNF disposition. "
+        "Use Scenario in the sidebar to configure your research experiment.",
+    ),
+)
+kicker = (
+    "MULTI-BIOLOGIC · SYSTEMIC-TO-TISSUE"
+    if page == "Systemic-to-tissue platform"
+    else "ANTI-TNF · WHOLE-BODY PBPK"
+)
+st.html(
+    '<div class="brand-top">InflammaPBPK / Research workspace / ' + escape(page) + "</div>"
+    '<div class="research-hero"><div class="kicker">' + kicker + "</div>"
+    "<h1>" + escape(hero_title) + "</h1><p>" + escape(hero_description) + "</p></div>"
+)
+st.html(
+    '<div class="status-strip"><span class="status-pill">Mechanistic simulation</span>'
+    '<span class="status-pill amber">Exploratory · human tissue exposure unvalidated</span>'
+    "</div>"
 )
 
 
@@ -101,14 +182,14 @@ def cached_simulation(payload):
     return run_scenario(Scenario(**payload))
 
 
-biologic = st.sidebar.selectbox(
-    "Biologic",
+biologic = scenario_panel.selectbox(
+    "Whole-body scaffold biologic",
     ["adalimumab", "infliximab"],
     key="biologic",
     help="Adalimumab: uncalibrated whole-body fixture. Infliximab: generic IV scaffold only.",
 )
 
-with st.sidebar.form("simulation_form"):
+with scenario_panel.form("simulation_form"):
     st.subheader("Exploratory configuration")
     submitted = st.form_submit_button(
         "Run exploratory simulation", key="run_simulation", type="primary", width="stretch"
@@ -198,35 +279,28 @@ if "simulation" not in st.session_state:
 if st.session_state.get("simulation_error"):
     st.error(st.session_state["simulation_error"])
 result = st.session_state["simulation"]
-st.header(page)
-if result is not None:
-    if st.session_state.get("reference_preview"):
-        st.caption(
-            "Reference preview: 70 kg, adalimumab-labelled generic scaffold, "
-            "40 mg SC, 28 days. Edit the sidebar and select Run exploratory simulation to apply."
+if result is not None and page != "Systemic-to-tissue platform":
+    displayed = Scenario(**result["configuration"])
+    st.html(
+        '<div class="run-context"><b>'
+        + (
+            "Reference preview"
+            if st.session_state.get("reference_preview")
+            else "Last successful run"
         )
+        + "</b> · "
+        + escape(displayed.biologic.capitalize())
+        + f" · {displayed.dose_amount_mg():g} mg {displayed.route.upper()}"
+        + f" · {displayed.weight_kg:g} kg · {displayed.horizon_days:g} days"
+        + " · "
+        + escape(displayed.disease.replace("_", " "))
+        + "</div>"
+    )
     st.caption(
-        (
-            "Displayed results use the last successful run. Apply "
-            "edited inputs with Run exploratory simulation."
-        )
+        "Apply edited inputs with Run exploratory simulation in the sidebar’s Scenario tab. "
+        "Infliximab uses a hypothetical IV scaffold; transfer is unvalidated."
     )
     st.caption("Configuration fingerprint: " + result["summary"]["configuration_sha256"][:16])
-    with st.expander("Displayed configuration and numerical audit"):
-        st.json(result["configuration"])
-        st.json(result["summary"])
-        st.download_button(
-            "Download displayed configuration",
-            json.dumps(result["configuration"], indent=2),
-            "inflammappbpk_configuration.json",
-            "application/json",
-        )
-        st.download_button(
-            "Download simulated concentrations and mass audit",
-            result["curves"].to_csv(index=False),
-            "inflammappbpk_exploratory.csv",
-            "text/csv",
-        )
 
 
 def csv(path):
@@ -247,6 +321,16 @@ def json_artifact(path):
 
 def show_chart(figure, **_options):
     title = figure.layout.title.text or "Exploratory chart"
+    figure.update_layout(
+        template="plotly_white",
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(0,0,0,0)",
+        font={"family": "Arial, sans-serif", "color": "#365a6d", "size": 12},
+        colorway=["#167d9a", "#0e9488", "#8b72ce", "#e4a83e", "#e57766", "#38bdf8"],
+        hovermode="x unified",
+    )
+    figure.update_xaxes(gridcolor="#e4edf2", zeroline=False)
+    figure.update_yaxes(gridcolor="#e4edf2", zeroline=False)
     if chart_display == "Interactive":
         st.plotly_chart(figure, width="stretch", alt=title)
     else:
@@ -274,7 +358,31 @@ def live_required():
     return True
 
 
-if page == "Project overview":
+if page == "ADME journey":
+    st.button(
+        "Open systemic-to-tissue platform",
+        on_click=navigate,
+        args=("Systemic-to-tissue platform",),
+        icon=":material/science:",
+    )
+    st.button(
+        "Compare UC and Crohn's biologics",
+        on_click=navigate,
+        args=("Biologic selection",),
+        icon=":material/compare_arrows:",
+    )
+    st.button(
+        "Open tissue-exposure research lab",
+        on_click=navigate,
+        args=("Experimental validation",),
+        icon=":material/science:",
+    )
+    render_journey(result, show_chart)
+elif page == "Systemic-to-tissue platform":
+    render_platform(show_chart)
+elif page == "Data sources and priorities":
+    render_evidence(ROOT)
+elif page == "Project overview":
     st.write(
         (
             "Explore implemented mechanisms, inspect their "
@@ -284,8 +392,9 @@ if page == "Project overview":
     )
     st.info(
         "Start here: a reference simulation is already loaded. Choose a research page in the "
-        "sidebar. To change the scenario, edit its controls and select Run exploratory simulation. "
-        "Use Chart display → Interactive for hover and zoom, or keep Static images for PNG graphs."
+        "sidebar. To change the scenario, open Scenario, edit its controls and select "
+        "Run exploratory simulation. Interactive charts support hover and zoom; choose "
+        "Chart display → Static images in Scenario for PNG exports."
     )
     plot(result["curves"], ["plasma_nmol_L"], "Reference or last-run free venous plasma")
     gates = json_artifact("results/validation/evidence_gates.json")
@@ -328,39 +437,10 @@ elif page == "Whole-body physiology":
         )
     )
 elif page == "Biologic selection":
-    st.dataframe(
-        pd.DataFrame(
-            [
-                {
-                    "biologic": "adalimumab",
-                    "implemented": "generic whole-body IV/SC; reduced healthy-summary PK",
-                    "calibration": "two aggregate endpoints, ka fixed",
-                    "tissue_validation": "none",
-                },
-                {
-                    "biologic": "infliximab",
-                    "implemented": "explicitly acknowledged generic IV scaffold",
-                    "calibration": "no drug-specific calibration",
-                    "tissue_validation": "none",
-                },
-            ]
-        ),
-        hide_index=True,
+    st.button(
+        "Open systemic-to-tissue platform", on_click=navigate, args=("Systemic-to-tissue platform",)
     )
-    st.write(
-        (
-            "Infliximab SC, IV infusion, drug-specific FcRn/TNF "
-            "kinetics and validated tissue transfer are not "
-            "implemented."
-        )
-    )
-    st.write(
-        (
-            "The molecular-mass default is a generic IgG "
-            "assumption; it is not a verified drug-specific "
-            "measurement."
-        )
-    )
+    render_biologics(show_chart)
 elif page == "Plasma pharmacokinetics":
     if live_required():
         plot(result["curves"], ["plasma_nmol_L"], "Exploratory free venous plasma")
@@ -617,6 +697,17 @@ elif page == "Model comparison":
             width="stretch",
         )
 elif page == "Experimental validation":
+    st.button(
+        "Open coupled systemic-to-tissue workflow",
+        on_click=navigate,
+        args=("Systemic-to-tissue platform",),
+    )
+    st.caption(
+        "The lab below explains the mathematical counterexample. Use the coupled "
+        "workflow above for simulated or measured plasma and constrained assay selection."
+    )
+    render_tissue_lab(show_chart)
+    st.divider()
     st.warning(
         "Usable independent human tissue observations: 0. Infliximab transfer is not validated."
     )
@@ -704,7 +795,29 @@ elif page == "User guide":
         "text/markdown",
     )
 
-with st.expander("Control provenance and exploration bounds"):
+with st.expander("Whole-body scaffold configuration and numerical audit"):
+    st.json(result["configuration"])
+    st.json(result["summary"])
+    st.download_button(
+        "Download displayed configuration",
+        json.dumps(result["configuration"], indent=2),
+        "inflammappbpk_configuration.json",
+        "application/json",
+    )
+    st.download_button(
+        "Download simulated concentrations and mass audit",
+        result["curves"].to_csv(index=False),
+        "inflammappbpk_exploratory.csv",
+        "text/csv",
+    )
+    st.download_button(
+        "Download compartment inventories",
+        result["states"].to_csv(index=False),
+        "inflammappbpk_compartments.csv",
+        "text/csv",
+    )
+
+with st.expander("Whole-body scaffold control provenance and bounds"):
     st.dataframe(parameter_table(), hide_index=True, width="stretch")
     st.caption(
         (

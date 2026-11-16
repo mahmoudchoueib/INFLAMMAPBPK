@@ -1,4 +1,15 @@
-# Final platform status — 11 November 2026
+# Platform status — updated 12 November 2026
+
+The five-step systemic-to-tissue research milestone is implemented: four sourced
+systemic modules, reserved-study vedolizumab evaluation, measured/simulated plasma
+coupling, constrained assay selection and a tested synthetic surrogate. All five
+functional gates pass; 144 tests and 40 dashboard page/mode checks pass. The live
+browser workflow also passes, including both CSV uploads and solver comparison.
+See [results, significance and limitations](research/systemic_tissue_platform_milestone.md).
+This update does not establish independent human tissue validation or clinical
+qualification. The historical whole-body milestone below remains a separate model.
+
+## Historical whole-body milestone — 11 November 2026
 
 **Completed executable exploratory platform and reproducibility workflow.
 Disease-informed PBPK superiority is not demonstrated. The work is not ready for

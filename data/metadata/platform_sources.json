@@ -1,0 +1,9 @@
+[
+  {
+    "source": "ustekinumab_uc_assessment",
+    "url": "https://www.ema.europa.eu/en/documents/variation-report/stelara-h-c-958-ii-0071-epar-assessment-report-variation_en.pdf",
+    "local_path": "data\\raw\\platform\\ustekinumab_uc_assessment.pdf",
+    "sha256": "14ea0c6db0079d4dbbca94b89a291df4b2e86e3808b8c8520664ea6bcc680cfe",
+    "status": "retrieved"
+  }
+]

@@ -25,3 +25,8 @@ data/external_validation/*
 .config/
 .local/
 .bootstrap/
+
+# presentation build scratch and Office lock files
+presentations/**/.build/
+presentations/**/.chart-data-*/
+~$*

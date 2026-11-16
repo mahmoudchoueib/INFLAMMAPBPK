@@ -1,0 +1,17 @@
+[
+  {
+    "file": "data\\raw\\tissue_supplements\\jjab208_supplement.docx",
+    "url": "https://oup.silverchair-cdn.com/oup/backfile/Content_public/Journal/ecco-jcc/16/6/10.1093_ecco-jcc_jjab208/1/jjab208_suppl_supplementary_material.docx",
+    "retrieved_date": "2026-11-11",
+    "status": "not_retrieved",
+    "reason": "403 Client Error: Forbidden for url: https://oup.silverchair-cdn.com/oup/backfile/Content_public/Journal/ecco-jcc/16/6/10.1093_ecco-jcc_jjab208/1/jjab208_suppl_supplementary_material.docx"
+  },
+  {
+    "file": "data\\raw\\tissue_supplements\\taurus_supplement.pdf",
+    "url": "https://rcastoragev2.blob.core.windows.net/a4f3643cddb3832e2409a3208ea2cb97/41590_2024_1994_MOESM1_ESM.pdf",
+    "retrieved_date": "2026-11-11",
+    "status": "retrieved",
+    "bytes": 724298,
+    "sha256": "2967a10eabde505cd6c567b8b29ee3e5bc159e929eaaa819c5258ddf1f346028"
+  }
+]

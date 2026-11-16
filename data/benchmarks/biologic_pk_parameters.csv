@@ -1,0 +1,18 @@
+biologic,parameter,value,unit,population,statistic,regimen_or_context,source_url,source_section,role
+vedolizumab,linear_clearance,0.162,L/day,UC and CD,Population PK estimate,IV and SC data,https://www.medicines.org.uk/emc/product/5442/smpc,5.2,Reference input; not whole-body calibration
+vedolizumab,distribution_volume,5,L,UC and CD,Approximate population PK estimate,Label distribution volume,https://www.medicines.org.uk/emc/product/5442/smpc,5.2,Reference input; not whole-body calibration
+vedolizumab,steady_state_trough,11.2,ug/mL,UC,Mean,300 mg IV every 8 weeks,https://www.medicines.org.uk/emc/product/5442/smpc,5.2,Aggregate context; not individual validation
+vedolizumab,steady_state_trough,38.3,ug/mL,UC,Mean,300 mg IV every 4 weeks,https://www.medicines.org.uk/emc/product/5442/smpc,5.2,Aggregate context; not individual validation
+vedolizumab,steady_state_trough,13.0,ug/mL,CD,Mean,300 mg IV every 8 weeks,https://www.medicines.org.uk/emc/product/5442/smpc,5.2,Aggregate context; not individual validation
+vedolizumab,steady_state_trough,34.8,ug/mL,CD,Mean,300 mg IV every 4 weeks,https://www.medicines.org.uk/emc/product/5442/smpc,5.2,Aggregate context; not individual validation
+mirikizumab,clearance,0.0229,L/h,UC,Geometric mean,Population PK; original units retained,https://www.medicines.org.uk/emc/product/14881/smpc,5.2,Reference input; not whole-body calibration
+mirikizumab,clearance,0.0202,L/h,CD,Geometric mean,Population PK; original units retained,https://www.medicines.org.uk/emc/product/14881/smpc,5.2,Reference input; not whole-body calibration
+mirikizumab,total_distribution_volume,4.83,L,UC,Geometric mean,Total volume; not central volume,https://www.medicines.org.uk/emc/product/14881/smpc,5.2,Reference input; not whole-body calibration
+mirikizumab,total_distribution_volume,4.40,L,CD,Geometric mean,Total volume; not central volume,https://www.medicines.org.uk/emc/product/14881/smpc,5.2,Reference input; not whole-body calibration
+mirikizumab,SC_absolute_bioavailability,44,percent,UC,Geometric mean,Subcutaneous administration,https://www.medicines.org.uk/emc/product/14881/smpc,5.2,Reference input; not whole-body calibration
+mirikizumab,SC_absolute_bioavailability,36.3,percent,CD,Geometric mean,Subcutaneous administration,https://www.medicines.org.uk/emc/product/14881/smpc,5.2,Reference input; not whole-body calibration
+mirikizumab,SC_Tmax,5,day,UC,Median,Range 3.08 to 6.75 days,https://www.medicines.org.uk/emc/product/14881/smpc,5.2,Reference input; not absorption rate constant
+mirikizumab,SC_Tmax,5,day,CD,Median,Range 3 to 6.83 days,https://www.medicines.org.uk/emc/product/14881/smpc,5.2,Reference input; not absorption rate constant
+risankizumab,clearance,0.30,L/day,CD typical 70 kg subject,Typical population PK estimate,Not the psoriasis estimate,https://www.medicines.org.uk/emc/product/15011/smpc,5.2,Reference input; not whole-body calibration
+risankizumab,steady_state_distribution_volume,7.68,L,CD typical 70 kg subject,Typical population PK estimate,Vss; not central volume,https://www.medicines.org.uk/emc/product/15011/smpc,5.2,Reference input; not whole-body calibration
+certolizumab pegol,SC_absolute_bioavailability,80,percent,Label clinical pharmacology,Approximate,Range 76 to 88 percent,https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b4c2c9dc-a0bb-4d64-a667-a67ebe88392d,12.3,Reference input; Fc-free Fab model required

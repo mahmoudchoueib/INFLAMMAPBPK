@@ -1,6 +1,6 @@
 .NOTPARALLEL:
 RUN = bash scripts/run_python.sh
-.PHONY: install data baseline whole analysis examples figures report check dashboard dashboard-smoke audit-dashboard reproduce
+.PHONY: install data baseline whole analysis examples figures report platform check dashboard dashboard-smoke audit-dashboard reproduce
 install:
 	bash scripts/install.sh
 data:
@@ -18,6 +18,8 @@ figures: analysis examples
 	$(RUN) scripts/generate_figures.py
 report: figures
 	$(RUN) scripts/build_report.py
+platform:
+	$(RUN) scripts/reproduce_systemic_platform.py
 check:
 	$(RUN) -m ruff check src tests scripts dashboard
 	$(RUN) -m mypy src
@@ -28,4 +30,4 @@ dashboard-smoke:
 	$(RUN) -m pytest -q tests/test_dashboard.py
 audit-dashboard:
 	$(RUN) scripts/audit_dashboard.py
-reproduce: data baseline whole report check
+reproduce: data baseline whole report platform check
