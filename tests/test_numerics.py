@@ -104,10 +104,14 @@ def test_short_infusion_approaches_bolus_limit():
     p = PKParameters(0.4, 3.0, 4.13, 0.5)
     matrix = np.array(
         [
-            [-(p.clearance + p.intercompartmental_clearance) / p.central_volume,
-             p.intercompartmental_clearance / p.peripheral_volume],
-            [p.intercompartmental_clearance / p.central_volume,
-             -p.intercompartmental_clearance / p.peripheral_volume],
+            [
+                -(p.clearance + p.intercompartmental_clearance) / p.central_volume,
+                p.intercompartmental_clearance / p.peripheral_volume,
+            ],
+            [
+                p.intercompartmental_clearance / p.central_volume,
+                -p.intercompartmental_clearance / p.peripheral_volume,
+            ],
         ]
     )
     from scipy.linalg import expm
@@ -197,7 +201,12 @@ def test_registered_models_are_not_stiff_enough_to_need_an_implicit_default():
             p.intercompartmental_clearance / p.peripheral_volume,
             p.absorption,
         ]
-    t = replace(TissueParameters(), **{n: getattr(TissueParameters(), n) * 2 for n in
-                                       ["exit", "binding", "dissociation", "internalisation"]})
+    t = replace(
+        TissueParameters(),
+        **{
+            n: getattr(TissueParameters(), n) * 2
+            for n in ["exit", "binding", "dissociation", "internalisation"]
+        },
+    )
     rates += [t.exit + t.binding, t.dissociation + t.internalisation]
     assert max(rates) < 5.0  # per day; DOP853 handles this without stability-limited steps

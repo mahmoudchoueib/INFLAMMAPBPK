@@ -14,7 +14,7 @@ class Dose:
     amount: float
     route: str = "iv"
 
-    def __post_init__(self):
+    def __post_init__(self) -> None:
         if not np.isfinite([self.time, self.amount]).all() or self.time < 0 or self.amount < 0:
             raise ValueError("Dose time and amount must be finite and nonnegative")
         if self.route not in {"iv", "sc"}:
@@ -37,8 +37,10 @@ class Trajectory:
     names: list[str]
     nfev: int
 
-    def state(self, name):
-        return self.amounts[self.names.index(name)]
+    def state(self, name: str) -> np.ndarray:
+        """Row of ``amounts`` for the named state."""
+        row: np.ndarray = self.amounts[self.names.index(name)]
+        return row
 
 
 #: Largest tolerated negative state relative to max(1, largest state) before raising.

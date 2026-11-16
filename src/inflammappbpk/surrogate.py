@@ -66,25 +66,30 @@ def simulator_endpoints(log2_multipliers: Sequence[float] | np.ndarray) -> np.nd
             name: getattr(tissue, name) * factors[i] for i, name in enumerate(FEATURES[2:], start=2)
         },
     )
-    return (
+    endpoints: np.ndarray = (
         simulate_pk(p, default_schedule("vedolizumab", 168), [168.0], tissue)[list(OUTPUTS)]
         .iloc[0]
         .to_numpy()
     )
+    return endpoints
 
 
-def powers(degree):
+def powers(degree: int) -> np.ndarray:
+    """Exponent tuples of all six-variable monomials up to total ``degree``."""
     return np.array(
         [p for p in itertools.product(range(degree + 1), repeat=6) if sum(p) <= degree], dtype=int
     )
 
 
-def features(x, exponents):
+def features(x: Sequence[float] | np.ndarray, exponents: np.ndarray) -> np.ndarray:
+    """Monomial design matrix for log2-multiplier rows ``x``."""
     x = np.atleast_2d(np.asarray(x, dtype=float))
-    return np.prod(x[:, None, :] ** exponents[None, :, :], axis=2)
+    design: np.ndarray = np.prod(x[:, None, :] ** exponents[None, :, :], axis=2)
+    return design
 
 
-def train(x, y, degree):
+def train(x: np.ndarray, y: np.ndarray, degree: int) -> tuple[np.ndarray, np.ndarray]:
+    """Least-squares polynomial fit of log endpoints; returns (exponents, coefficients)."""
     exponents = powers(degree)
     design = features(x, exponents)
     # Tiny ridge term stabilises numerical fitting without prescribing outputs.
@@ -93,14 +98,19 @@ def train(x, y, degree):
     return exponents, coefficients
 
 
-def predict(x, exponents, coefficients):
+def predict(
+    x: Sequence[float] | np.ndarray, exponents: np.ndarray, coefficients: np.ndarray
+) -> np.ndarray:
+    """Surrogate endpoints (units as OUTPUTS) for log2 multipliers within [-1, 1]."""
     array = np.atleast_2d(np.asarray(x, dtype=float))
     if array.shape[1] != 6 or not np.isfinite(array).all() or np.any(abs(array) > 1 + 1e-12):
         raise ValueError("Surrogate only accepts six log2 multipliers within [-1, 1]")
-    return np.exp(features(array, exponents) @ coefficients)
+    prediction: np.ndarray = np.exp(features(array, exponents) @ coefficients)
+    return prediction
 
 
-def load_surrogate():
+def load_surrogate() -> tuple[np.ndarray, np.ndarray]:
+    """Load the trained surrogate after checking its audit and fingerprints."""
     path = project_root() / "results/platform/surrogate.npz"
     audit = json.loads(path.with_name("surrogate_audit.json").read_text())
     fit = path.with_name("vedolizumab_frozen_fit.json")

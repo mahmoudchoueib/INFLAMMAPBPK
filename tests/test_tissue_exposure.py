@@ -33,12 +33,24 @@ def test_matrix_solution_against_independent_integrator():
     p = TissueParameters()
     times = np.array([0, 0.01, 0.5, 2.3, 7, 28, 56])
     matrix = system_matrix(p, 26)
-    reference = solve_ivp(lambda t, y: matrix @ y, (0, 56), [20, 0, 0, 0, 0, 0, 0, 0],
-                          t_eval=times, rtol=1e-10, atol=1e-12, method="DOP853")
+    reference = solve_ivp(
+        lambda t, y: matrix @ y,
+        (0, 56),
+        [20, 0, 0, 0, 0, 0, 0, 0],
+        t_eval=times,
+        rtol=1e-10,
+        atol=1e-12,
+        method="DOP853",
+    )
     actual = simulate(p, times)
-    np.testing.assert_allclose(actual[["plasma", "free", "bound", "input", "exit",
-                                      "internalised", "free_auc", "bound_auc"]],
-                               reference.y.T, rtol=1e-8, atol=1e-9)
+    np.testing.assert_allclose(
+        actual[
+            ["plasma", "free", "bound", "input", "exit", "internalised", "free_auc", "bound_auc"]
+        ],
+        reference.y.T,
+        rtol=1e-8,
+        atol=1e-9,
+    )
 
 
 def test_equivalence_with_nonexponential_plasma_forcing():
@@ -47,15 +59,21 @@ def test_equivalence_with_nonexponential_plasma_forcing():
     outputs = []
     for q in [0.005, 0.06]:
         candidate = equivalent_parameters(p, q)
+
         def rhs(t, y):
             cp = 10 + 3 * np.sin(t) + 0.2 * t
             free, bound = y
-            return [candidate.influx * cp - (candidate.exit + candidate.binding) * free
-                    + candidate.dissociation * bound,
-                    candidate.binding * free
-                    - (candidate.dissociation + candidate.internalisation) * bound]
-        outputs.append(solve_ivp(rhs, (0, 20), [0, 0], t_eval=times,
-                                 rtol=1e-10, atol=1e-12).y.sum(axis=0))
+            return [
+                candidate.influx * cp
+                - (candidate.exit + candidate.binding) * free
+                + candidate.dissociation * bound,
+                candidate.binding * free
+                - (candidate.dissociation + candidate.internalisation) * bound,
+            ]
+
+        outputs.append(
+            solve_ivp(rhs, (0, 20), [0, 0], t_eval=times, rtol=1e-10, atol=1e-12).y.sum(axis=0)
+        )
     np.testing.assert_allclose(*outputs, atol=1e-7)
 
 
@@ -85,9 +103,11 @@ def test_invalid_times_rejected(times):
 
 
 def test_invalid_rates_and_assay_rejected():
-    for p in [replace(TissueParameters(), recovery=0),
-              replace(TissueParameters(), bound_detection=2),
-              replace(TissueParameters(), binding=-1)]:
+    for p in [
+        replace(TissueParameters(), recovery=0),
+        replace(TissueParameters(), bound_detection=2),
+        replace(TissueParameters(), binding=-1),
+    ]:
         with pytest.raises(ValueError):
             simulate(p, [0, 1])
     with pytest.raises(ValueError):
@@ -121,5 +141,9 @@ def test_curated_benchmarks_keep_external_predictions_separate():
     frame = pd.read_csv(project_root() / "data/benchmarks/vedolizumab_japanese_aggregate_pk.csv")
     assert len(frame) == 22
     assert (frame.model_owner == "Parikh et al.; not InflammaPBPK").all()
-    np.testing.assert_allclose(frame.published_model_prediction / frame.observed_mean,
-                               frame.published_prediction_over_observed, atol=0.011, rtol=0)
+    np.testing.assert_allclose(
+        frame.published_model_prediction / frame.observed_mean,
+        frame.published_prediction_over_observed,
+        atol=0.011,
+        rtol=0,
+    )

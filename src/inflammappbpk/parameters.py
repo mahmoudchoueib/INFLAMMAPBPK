@@ -14,7 +14,13 @@ import pandas as pd
 
 from inflammappbpk.paths import data_root
 
-EVIDENCE_CLASSES: Final = ("measured", "literature estimate", "fitted here", "assumed", "hypothesis")
+EVIDENCE_CLASSES: Final = (
+    "measured",
+    "literature estimate",
+    "fitted here",
+    "assumed",
+    "hypothesis",
+)
 MISSING_CLASS: Final = "missing (no value used)"
 
 #: Registry ``status`` -> evidence class.

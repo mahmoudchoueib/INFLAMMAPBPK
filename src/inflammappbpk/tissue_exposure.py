@@ -4,8 +4,12 @@ Concentrations share a hypothetical tissue-equivalent ug/mL basis. Linear bindin
 is a local approximation with no receptor capacity or clinical efficacy model.
 """
 
+from __future__ import annotations
+
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass, replace
 from functools import lru_cache
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -14,6 +18,13 @@ from scipy.linalg import expm
 
 @dataclass(frozen=True)
 class TissueParameters:
+    """Assumed local tissue rates and assay fractions (synthetic; registry rows TL_*).
+
+    Units: influx, exit, binding, dissociation and internalisation are 1/day
+    (influx multiplies plasma ug/mL to give tissue-equivalent ug/mL per day);
+    recovery, blood_fraction and bound_detection are fractions.
+    """
+
     influx: float = 0.15
     exit: float = 0.2
     binding: float = 0.8
@@ -23,7 +34,7 @@ class TissueParameters:
     blood_fraction: float = 0.05
     bound_detection: float = 1.0
 
-    def validate(self):
+    def validate(self) -> None:
         values = asdict(self)
         if not all(np.isfinite(v) and v >= 0 for v in values.values()):
             raise ValueError("Parameters must be finite and nonnegative")
@@ -51,15 +62,17 @@ def system_matrix(p: TissueParameters, half_life: float) -> np.ndarray:
 
 def simulate(
     p: TissueParameters,
-    times,
+    times: Sequence[float] | np.ndarray,
     half_life: float = 26,
     plasma_initial: float = 20,
 ) -> pd.DataFrame:
     """Exact matrix propagation from empty tissue and a prescribed plasma decay.
 
-Plasma is an external driver without tissue feedback. The balance audit is for
-this local subsystem in concentration-equivalent units, not whole-body mass.
-"""
+    ``times`` and ``half_life`` are in days, ``plasma_initial`` in ug/mL; returned
+    concentrations are tissue-equivalent ug/mL and AUCs ug*day/mL. Plasma is an
+    external driver without tissue feedback. The balance audit is for this local
+    subsystem in concentration-equivalent units, not whole-body mass.
+    """
     t = np.asarray(times, dtype=float)
     if t.ndim != 1 or not len(t) or not np.isfinite(t).all():
         raise ValueError("Times must be a nonempty finite vector")
@@ -70,8 +83,9 @@ this local subsystem in concentration-equivalent units, not whole-body mass.
     matrix = system_matrix(p, half_life)
 
     @lru_cache(maxsize=256)
-    def step(dt):
-        return expm(matrix * dt)
+    def step(dt: float) -> np.ndarray:
+        result: np.ndarray = expm(matrix * dt)
+        return result
 
     state = np.array([plasma_initial, 0, 0, 0, 0, 0, 0, 0.0])
     states, previous = [], 0.0
@@ -81,8 +95,16 @@ this local subsystem in concentration-equivalent units, not whole-body mass.
         previous = point
     frame = pd.DataFrame(
         states,
-        columns=["plasma", "free", "bound", "input", "exit", "internalised",
-                 "free_auc", "bound_auc"],
+        columns=[
+            "plasma",
+            "free",
+            "bound",
+            "input",
+            "exit",
+            "internalised",
+            "free_auc",
+            "bound_auc",
+        ],
     )
     frame.insert(0, "day", t)
     frame["total"] = frame.free + frame.bound
@@ -105,9 +127,10 @@ def transfer_coefficients(p: TissueParameters) -> np.ndarray:
 def equivalent_parameters(p: TissueParameters, internalisation: float) -> TissueParameters:
     """Construct an exact total-tissue-equivalent model, where rates remain physical.
 
-The equivalence applies to free+bound, and to biopsy only if bound_detection=1.
-No optimisation against clinical data is performed.
-"""
+    ``internalisation`` is in 1/day. The equivalence applies to free+bound, and to
+    biopsy only if bound_detection=1. No optimisation against clinical data is
+    performed.
+    """
     _, z, _, b = transfer_coefficients(p)
     q = float(internalisation)
     if not np.isfinite(q) or q < 0 or abs(p.exit - q) < 1e-12:
@@ -121,17 +144,25 @@ No optimisation against clinical data is performed.
 RATE_NAMES = ("influx", "exit", "binding", "dissociation", "internalisation")
 
 
-def sensitivity_audit(p, times, free_day=None, include_assay_nuisance=False):
+def sensitivity_audit(
+    p: TissueParameters,
+    times: Sequence[float] | np.ndarray,
+    free_day: float | None = None,
+    include_assay_nuisance: bool = False,
+) -> dict[str, Any]:
     """Local log-output/log-rate Jacobian; assay nuisance quantities held known.
 
-Rank uses a relative singular-value tolerance of 1e-6. Full local rank is not
-global identifiability or proof of useful precision in a real cohort.
-"""
-    def observed(parameters):
+    ``times`` and ``free_day`` are in days. Rank uses a relative singular-value
+    tolerance of 1e-6. Full local rank is not global identifiability or proof of
+    useful precision in a real cohort.
+    """
+
+    def observed(parameters: TissueParameters) -> np.ndarray:
         y = simulate(parameters, times).biopsy.to_numpy()
         if free_day is not None:
             y = np.r_[y, simulate(parameters, [free_day]).free.to_numpy()]
-        return np.log(y)
+        result: np.ndarray = np.log(y)
+        return result
 
     columns = []
     eps = 1e-4
@@ -144,20 +175,33 @@ global identifiability or proof of useful precision in a real cohort.
         low = observed(replace(p, **{name: value * np.exp(-eps)}))
         columns.append((high - low) / (2 * eps))
     singular = np.linalg.svd(np.column_stack(columns), compute_uv=False)
-    return {"rank": int(np.sum(singular > singular[0] * 1e-6)),
-            "parameters": len(names), "singular_values": singular.tolist()}
+    return {
+        "rank": int(np.sum(singular > singular[0] * 1e-6)),
+        "parameters": len(names),
+        "singular_values": singular.tolist(),
+    }
 
 
-def separation_score(a, b, cv=0.15, noise_floor=0.1):
-    """Pairwise signal separation, not statistical power or a clinical threshold."""
+def separation_score(
+    a: Sequence[float] | np.ndarray | pd.Series,
+    b: Sequence[float] | np.ndarray | pd.Series,
+    cv: float = 0.15,
+    noise_floor: float = 0.1,
+) -> np.ndarray:
+    """Pairwise signal separation, not statistical power or a clinical threshold.
+
+    ``a`` and ``b`` are concentrations (ug/mL); ``cv`` is a fractional assay CV and
+    ``noise_floor`` an additive SD in ug/mL (both assumed; registry MD_assay_noise_*).
+    """
     if not np.isfinite([cv, noise_floor]).all() or cv <= 0 or noise_floor <= 0:
         raise ValueError("Noise assumptions must be positive and finite")
     a, b = np.asarray(a), np.asarray(b)
     noise = np.sqrt((cv * a) ** 2 + (cv * b) ** 2 + 2 * noise_floor**2)
-    return np.abs(a - b) / noise
+    score: np.ndarray = np.abs(a - b) / noise
+    return score
 
 
-def design_screen(cv=0.15, noise_floor=0.1):
+def design_screen(cv: float = 0.15, noise_floor: float = 0.1) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Rank candidate times by worst-case separation over 12 invented backgrounds."""
     days = np.array([0.5, 1, 2, 3, 5, 7, 10, 14, 21, 28, 42, 56])
     rows = []
@@ -170,8 +214,15 @@ def design_screen(cv=0.15, noise_floor=0.1):
             for channel in ["biopsy", "free", "bound"]:
                 score = separation_score(a[channel], b[channel], cv, noise_floor)
                 for day, value in zip(days, score):
-                    rows.append({"day": day, "channel": channel, "half_life": half,
-                                 "rate_scale": scale, "separation": float(value)})
+                    rows.append(
+                        {
+                            "day": day,
+                            "channel": channel,
+                            "half_life": half,
+                            "rate_scale": scale,
+                            "separation": float(value),
+                        }
+                    )
     raw = pd.DataFrame(rows)
     ranked = raw.groupby(["channel", "day"], as_index=False).agg(
         worst_case_separation=("separation", "min"),

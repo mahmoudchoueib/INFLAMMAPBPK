@@ -1,19 +1,24 @@
 """Finite candidate-set discrimination with user-specified assays and constraints."""
 
+from __future__ import annotations
+
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import asdict, replace
 from itertools import combinations
+from typing import Any
 
 import numpy as np
 import pandas as pd
 from scipy.integrate import solve_ivp
 
-from inflammappbpk.systemic import simulate_pk
+from inflammappbpk.systemic import Dose, PKParameters, simulate_pk
 from inflammappbpk.tissue_exposure import TissueParameters, equivalent_parameters
 
 CHANNELS = ("plasma", "biopsy", "free", "bound")
 
 
-def tissue_candidates():
+def tissue_candidates() -> list[tuple[str, TissueParameters]]:
+    """Finite synthetic candidate set: equivalence family, single-rate and recovery variants."""
     base = TissueParameters()
     result = []
     for q in np.linspace(0.005, 0.06, 15):
@@ -29,11 +34,25 @@ def tissue_candidates():
     return result
 
 
-def measured_plasma_driver(table, tissue, times=None, initial_free=0.0, initial_bound=0.0):
+def measured_plasma_driver(
+    table: pd.DataFrame,
+    tissue: TissueParameters,
+    times: Sequence[float] | np.ndarray | None = None,
+    initial_free: float = 0.0,
+    initial_bound: float = 0.0,
+) -> pd.DataFrame:
     """Drive the local ODE with a piecewise-linear measured plasma profile.
 
-    No extrapolation. Time zero is the first sample and tissue initial conditions
-    must be supplied/acknowledged. Between-sample interpolation is an assumption.
+    ``table`` needs ``day`` (days, first value 0, strictly increasing) and
+    ``plasma`` (ug/mL, nonnegative). ``times`` (days) default to the sample times;
+    initial tissue concentrations are tissue-equivalent ug/mL.
+
+    Boundary behaviour. There is no extrapolation: any requested time before the
+    first or after the last plasma sample raises ``ValueError``. Requested times
+    equal to the first or last sample are allowed and use the measured value.
+    Between samples plasma is linearly interpolated (an assumption; peaks between
+    samples are not reconstructed). Time zero is the first sample and tissue
+    initial conditions must be supplied or acknowledged as zero.
     """
     if not {"day", "plasma"} <= set(table):
         raise ValueError("Plasma CSV requires day and plasma (ug/mL) columns")
@@ -66,7 +85,7 @@ def measured_plasma_driver(table, tissue, times=None, initial_free=0.0, initial_
     output = np.zeros((len(requested), 7))
     for start, end in zip(x[:-1], x[1:]):
 
-        def rhs(t, y):
+        def rhs(t: float, y: np.ndarray) -> list[float]:
             free, bound = y[:2]
             incoming = tissue.influx * np.interp(t, x, cp)
             exiting, internal = tissue.exit * free, tissue.internalisation * bound
@@ -120,7 +139,14 @@ def measured_plasma_driver(table, tissue, times=None, initial_free=0.0, initial_
     return frame
 
 
-def ensemble(parameters, doses, times, plasma_table=None):
+def ensemble(
+    parameters: PKParameters,
+    doses: Iterable[Dose],
+    times: Sequence[float] | np.ndarray,
+    plasma_table: pd.DataFrame | None = None,
+) -> tuple[pd.DataFrame, pd.DataFrame]:
+    """Simulate every tissue candidate under simulated or measured plasma (times in days)."""
+    doses = list(doses)
     curves, metadata = [], []
     for name, tissue in tissue_candidates():
         run = (
@@ -133,8 +159,15 @@ def ensemble(parameters, doses, times, plasma_table=None):
     return pd.concat(curves, ignore_index=True), pd.DataFrame(metadata)
 
 
-def filter_candidates(curves, observations, tolerance=2.0):
-    """Accept if every residual is within tolerance*SD; not a confidence region."""
+def filter_candidates(
+    curves: pd.DataFrame, observations: pd.DataFrame, tolerance: float = 2.0
+) -> pd.DataFrame:
+    """Accept if every residual is within tolerance*SD; not a confidence region.
+
+    ``observations`` needs day (days), channel, value and sd (ug/mL). Candidate
+    curves are linearly interpolated to observation days; days outside the
+    simulated range are rejected, never extrapolated.
+    """
     required = {"day", "channel", "value", "sd"}
     if not required <= set(observations) or observations.empty:
         raise ValueError("Observations require nonempty day, channel, value, sd columns")
@@ -165,17 +198,17 @@ def filter_candidates(curves, observations, tolerance=2.0):
 
 
 def rank_measurements(
-    curves,
-    accepted,
-    candidate_days,
-    channels=("free",),
-    budget=2,
-    costs=None,
-    cv=0.15,
-    noise_floor=0.1,
-    minimum_gap=1.0,
-    target_fold=1.5,
-):
+    curves: pd.DataFrame,
+    accepted: Iterable[str],
+    candidate_days: Sequence[float] | np.ndarray,
+    channels: Sequence[str] = ("free",),
+    budget: float = 2,
+    costs: Mapping[str, float] | None = None,
+    cv: float = 0.15,
+    noise_floor: float = 0.1,
+    minimum_gap: float = 1.0,
+    target_fold: float = 1.5,
+) -> tuple[pd.DataFrame, dict[str, Any]]:
     """Greedy maximin discrimination of pairs with different free AUC.
 
     Each channel/day is one assay unit. Scores sum independent squared signal
@@ -198,6 +231,7 @@ def rank_measurements(
     if min(budget, cv, noise_floor) <= 0 or minimum_gap < 0 or target_fold <= 1:
         raise ValueError("Invalid design budget, noise, spacing or exposure contrast")
     costs = {c: float((costs or {}).get(c, 1.0)) for c in channels}
+    assert costs is not None
     if any(not np.isfinite(v) or v <= 0 for v in costs.values()):
         raise ValueError("Assay costs must be positive")
     names = list(accepted)
@@ -230,7 +264,9 @@ def rank_measurements(
             )
             options.append((channel, float(day), separation))
     cumulative = np.zeros(len(pairs))
-    selected, used, remaining = [], set(), float(budget)
+    selected: list[dict[str, Any]] = []
+    used: set[int] = set()
+    remaining = float(budget)
     while True:
         legal = []
         for i, (channel, day, signal) in enumerate(options):

@@ -8,9 +8,10 @@ from inflammappbpk.visualisation.journey import POOL_NAMES, inventory
 
 
 def test_equivalent_numeric_scenarios_have_same_identity():
-    assert Scenario(weight_kg=70, soluble_target=0).fingerprint() == Scenario(
-        weight_kg=70.0, soluble_target=0.0
-    ).fingerprint()
+    assert (
+        Scenario(weight_kg=70, soluble_target=0).fingerprint()
+        == Scenario(weight_kg=70.0, soluble_target=0.0).fingerprint()
+    )
 
 
 def test_heatmap_and_inventory_static_exports():
