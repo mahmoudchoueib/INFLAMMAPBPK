@@ -135,11 +135,15 @@ def simulate_populations(
         )
     truth = trial.truth
     oracle = truth.oracle_clearance(0.0, 7.0)
-    faecal_cl = oracle["faecal_serum"] + oracle["faecal_tissue"]
+    faecal_cl = oracle["faecal_serum"] + oracle["faecal_tissue"] + oracle["enteric_protein_loss"]
     stats["true_cl_median"] = np.median(block(oracle["total"]), axis=1)
     stats["true_proteolytic_cl_median"] = np.median(block(oracle["proteolysis"]), axis=1)
     stats["true_faecal_share_median"] = np.median(block(faecal_cl / oracle["total"]), axis=1)
-    lost = (truth.eliminated["faecal_serum"] + truth.eliminated["faecal_tissue"])[:, -1]
+    lost = (
+        truth.eliminated["faecal_serum"]
+        + truth.eliminated["faecal_tissue"]
+        + truth.eliminated["enteric_protein_loss"]
+    )[:, -1]
     stats["dose_fraction_in_faeces_day7_mean"] = block(lost / truth.dose_in[:, -1]).mean(axis=1)
     stats["day3_bias_median"] = np.nanmedian(day3 / block(oracle["total"]) - 1.0, axis=1)
     return pd.DataFrame(stats)
@@ -150,7 +154,7 @@ def distance(stats: pd.DataFrame, model_id: str) -> np.ndarray:
     table = _targets()
     terms = []
     for name, (target_id, field, offset, scale) in CALIBRATION_STATISTICS.items():
-        if name.startswith("faecal") and model_id not in {"M3", "M4"}:
+        if name.startswith("faecal") and model_id not in {"M3", "M4", "M5"}:
             continue  # models without a faecal pathway are judged on serum only
         observed = float(table.loc[target_id, field])
         terms.append((np.log(stats[name].to_numpy() + offset) - np.log(observed + offset)) / scale)
