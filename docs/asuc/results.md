@@ -16,6 +16,7 @@ experiment ran, commit `5463089`). Deviations from it are listed in section 8.
 | Which mechanisms reproduce the published observations together? | **None of those tested reproduces the higher estimated clearance at 10 mg/kg.** Serum TNF binding, a saturable tissue target, faecal loss and an inflammation feedback all leave the estimate equal or lower at the higher dose (E2). Supra-proportional faecal levels need a tissue target of at least 6.3 nM, about 14 times the literature value. Mucosal sink saturation with a literature-scale target is refuted. |
 | Are the ≥0.62 (on-treatment) and ≥0.627 L/day (pre-dose) cut-offs interchangeable? | **No (refuted under the pre-registered criterion).** In every scenario the two definitions agree little better than chance (kappa −0.01 to 0.28) and label the same virtual patient differently in 38–54% of cases. The pre-dose formula labels 60% of this cohort "high clearance", largely by sex (E3). |
 | *(Exploratory)* Which bedside measurements separate the two kinds of failure? | **Not answered.** In the assumed model, serum level, clearance estimate and faecal level barely separate the two kinds of failure (AUROC 0.54–0.59). The apparent value of CRP and albumin change (0.73) is built into the model (E4). |
+| *(Added later, descriptive)* How much infliximab remains when a patient is switched to another treatment on day 7 or 14? | **Substantial in every simulated arm.** At a day-7 switch, 98–100% of virtual patients still have serum infliximab above 3 µg/mL (median 30 µg/mL after a single 5 mg/kg dose); the median time to fall below 3 µg/mL is about a month after the switch, and longer after a salvage dose or 10 mg/kg. Patients with high true clearance clear it much faster. Extrapolated beyond the calibration data (E5). |
 
 The stopping rule (protocol section 7) was not triggered: E1 showed an artefact,
 so the study continued although E2 could not reproduce the dose effect.
@@ -336,6 +337,119 @@ non-responder at 5 mg/kg (inflammation above 60% of baseline on day 7) is a
 
 Figure: [classifier comparison](figures/classifier_auroc.png).
 
+## E5 — residual exposure at switch
+
+Added 22 November 2026. Pre-registered in the E5 addendum of
+[protocol.md](protocol.md) (commit `0f4faa8`), written after E1–E4 and their
+write-up were complete and before E5 was run. Descriptive: no hypothesis is
+tested.
+
+Design: the 40 closest accepted parameter sets of M3 and of M4, 50 virtual
+patients each (2,000 per model), the same patients in every arm. First dose 5 or
+10 mg/kg on day 0; salvage dose none, 5 or 10 mg/kg on day 4; no infliximab
+afterwards. Switch on day 7 or day 14. The next treatment is **not modelled**: the
+switch only marks the time from which exposure is reported. Noise-free truth on a
+daily grid to day 70. Code: `asuc/experiments/e5_residual_exposure.py`; output:
+`results/asuc/e5_residual_exposure/`.
+
+Reporting levels (not safety thresholds): 3 µg/mL, the lower end of the TAXIT
+maintenance trough target (Vande Casteele 2015, abstract); 5 µg/mL, *assumed*
+(commonly quoted from the AGA guideline, value not verified); 1 µg/mL, *assumed*.
+
+**Serum infliximab at the switch** (M3: median and central 90% of virtual
+patients; M4 medians are within 10% of M3 at a day-7 switch and up to 13% higher
+at day 14) and share of virtual patients above 3 µg/mL.
+
+| First / salvage dose (mg/kg) | Switch day 7, M3 (µg/mL) | Above 3 µg/mL (M3 / M4) | Switch day 14, M3 (µg/mL) | Above 3 µg/mL (M3 / M4) |
+|---|---|---|---|---|
+| 5 / none | 30 (6–55) | 98% / 98% | 14 (1.4–36) | 90% / 91% |
+| 5 / 5 | 86 (33–141) | 99% / 100% | 35 (4.3–82) | 96% / 98% |
+| 5 / 10 | 144 (61–229) | 99% / 100% | 57 (7.2–128) | 98% / 99% |
+| 10 / none | 60 (12–111) | 98% / 99% | 28 (2.8–73) | 95% / 96% |
+| 10 / 5 | 117 (40–197) | 99% / 100% | 50 (5.8–118) | 98% / 98% |
+| 10 / 10 | 173 (67–283) | 99% / 100% | 71 (8.6–164) | 98% / 99% |
+
+**After the switch** (5 mg/kg, no salvage, switch on day 7; M3 / M4 medians):
+
+| Days after switch | 0 | +7 | +14 | +28 | +56 |
+|---|---|---|---|---|---|
+| Serum (µg/mL) | 29.9 / 30.4 | 14.0 / 15.3 | 7.8 / 9.3 | 3.3 / 4.1 | 0.8 / 1.0 |
+| Free colon tissue (µg/mL) | 4.8 / 4.3 | 1.9 / 1.9 | 1.0 / 1.0 | 0.40 / 0.41 | 0.09 / 0.09 |
+| Target-bound colon tissue (µg/mL of interstitial volume) | 2.5 / 2.3 | 2.0 / 1.6 | 1.6 / 1.0 | 1.0 / 0.70 | 0.39 / 0.30 |
+
+**Time from the switch until serum falls below each level** (median days, daily
+resolution; 56+ means more than half of the virtual patients were still above
+the level 56 days after the switch):
+
+| First / salvage (mg/kg), switch day | < 5 µg/mL (M3 / M4) | < 3 µg/mL | < 1 µg/mL |
+|---|---|---|---|
+| 5 / none, day 7 | 21 / 25 | 30 / 34 | 51 / 56+ |
+| 5 / none, day 14 | 14 / 18 | 23 / 27 | 44 / 50 |
+| 10 / none, day 7 | 34 / 40 | 43 / 50 | 56+ / 56+ |
+| 10 / none, day 14 | 27 / 33 | 36 / 43 | 56+ / 56+ |
+| 5 / 10, day 7 | 44 / 52 | 55 / 56+ | 56+ / 56+ |
+| 10 / 10, day 7 | 49.5 / 56+ | 56+ / 56+ | 56+ / 56+ |
+
+All arms, levels and percentiles are in `time_below_levels.csv`.
+
+**Pre-registered classification.**
+
+- *Residual exposure at a day-7 switch*: **substantial** (more than half above
+  3 µg/mL) in all 6 arms in both models. No arm is *negligible*.
+- *Determinants* (important = median time to < 3 µg/mL changes by ≥ 7 days or
+  median serum at the switch by ≥ 1.5-fold):
+  - **Salvage dose** (10 mg/kg vs none): important in every arm, switch day and
+    model (serum at the switch 2.5–4.9-fold higher). Robust.
+  - **True clearance** (upper vs lower quartile of the oracle clearance, days
+    0–7): important everywhere, and the largest effect. Robust. Serum at a
+    day-7 switch is 0.30–0.56 times as high in the upper quartile. After
+    5 mg/kg without salvage, the upper quartile falls below 3 µg/mL a median 9
+    (M3) or 10 (M4) days after a day-7 switch, while more than half of the lower
+    quartile is still above 3 µg/mL 56 days later. Rank correlation of serum at
+    the switch with true clearance: −0.66 to −0.90.
+  - **Faecal loss** (upper vs lower quartile of the fraction of the dose lost in
+    faeces by day 7): important everywhere (serum ratio 0.33–0.72; rank
+    correlation −0.34 to −0.45). Robust, but not independent of true clearance:
+    faecal loss is part of it in these models, and it is not identified by the
+    published data (section 3).
+  - **First dose** (10 vs 5 mg/kg): important without a salvage dose or with a
+    5 mg/kg salvage (about 2-fold higher serum at the switch and 13–16 days
+    longer to < 3 µg/mL without salvage). After a 10 mg/kg salvage it is minor
+    in M3 at a day-14 switch (1.25-fold, 5 days) and not resolved within
+    56 days in M4. Not robust across all arms.
+- *Tissue lagging serum*: **no**, in every arm. The ratio of free tissue to
+  serum concentration stays at 0.16–0.22 (M3) and 0.12–0.18 (M4) from the
+  switch to 28 days later (change at most 1.3-fold; criterion 1.5-fold).
+
+Observed but not pre-registered (descriptive): target-bound tissue drug falls
+more slowly than free tissue drug. After 5 mg/kg without salvage it is about
+half the free concentration at a day-7 switch and three to four times it 56 days
+later. In the upper 5% of virtual patients (large tissue target) it hardly falls
+over 56 days in M4. The tissue target size behind this is not identified by the
+published data (section 3), so this reflects the model's prior range, not a
+finding about patients.
+
+What this means, and what it does not:
+
+1. **In these models, a switch on day 7 or 14 does not start from an
+   infliximab-free patient.** Serum levels above the lower end of the
+   maintenance trough target are the rule at the switch and typically persist
+   for weeks, longer after a salvage dose or a 10 mg/kg first dose.
+2. **Patients with high clearance clear it much faster.** PREDICT-UC linked
+   higher early clearance to worse outcome, so the patients who are switched
+   may sit in the upper part of the clearance distribution. The population
+   medians above may therefore overstate residual exposure in patients who
+   fail. How much depends on the link between clearance and failure, which
+   these models do not contain.
+3. **Limits.** Everything after day 7 is extrapolation from models calibrated to
+   days 1 and 3. Anti-drug antibodies, which would shorten exposure, are not
+   modelled. The next treatment has no effect on infliximab disposition or on
+   inflammation here. The reporting levels have no established link to
+   infection risk, to interaction with ciclosporin or another biologic, or to
+   outcome. Synthetic output; not a switching or dosing recommendation.
+
+Figure: [serum and free tissue infliximab after a switch](figures/residual_exposure.png).
+
 ## 6. Negative results and failures, collected
 
 1. No mechanism tested reproduces the higher estimated clearance at 10 mg/kg
@@ -358,11 +472,14 @@ Figure: [classifier comparison](figures/classifier_auroc.png).
 9. Omitting the salvage dose from the dosing record does not reproduce the dose
    effect. Unequal sample availability could, but only with an imbalance of 80
    percentage points between randomised arms.
+10. E5: tissue does not lag serum by the pre-registered criterion; free tissue
+    concentrations follow serum at a near-constant ratio after the switch.
 
 ## 7. What was not done
 
-- **E5** (residual exposure at a switch) and **M5** (FcRn/albumin/IgG module):
-  optional in the brief, not run.
+- **E5** (residual exposure at a switch) was not part of the original run; it
+  was added on 22 November 2026 under a protocol addendum (section E5 above).
+- **M5** (FcRn/albumin/IgG module): optional in the brief, not run.
 - Day-30 and day-90 clearance were not calibration or hold-out targets: the
   dosing between day 7 and day 90 is not given in the paper. E1 reports them
   under an assumed 0–2–6-week schedule only.
@@ -413,14 +530,23 @@ Figure: [classifier comparison](figures/classifier_auroc.png).
    the E1 grid.
 7. Figure layout was corrected after the results were seen (labels and legends
    only; no data or criteria changed).
+8. **E5** was pre-registered in an addendum written after E1–E4 had been seen
+   (the protocol made E5 conditional on E1–E4 being complete). Parameters added
+   with it, class *assumed* except where stated: `ASUC_E5_LEVEL_1`,
+   `ASUC_E5_LEVEL_3` (literature estimate), `ASUC_E5_LEVEL_5`. E5 used the
+   accepted calibration sets of the run in section 3, unchanged. The
+   observation on target-bound tissue drug in the E5 section is not
+   pre-registered. The E5 figure legend was moved inside a panel after the
+   first run (layout only).
 
 ## 10. Reproducing these results
 
 `python tasks.py asuc` (or `python scripts/run_asuc.py`) regenerates every table
-and figure under `results/asuc/` and copies the six figures cited here to
+and figure under `results/asuc/` and copies the seven figures cited here to
 `docs/asuc/figures/`. Run times on the development laptop: E1 3 s, E2 12 s,
-calibration 47 min, E3 83 s, E4 47 s. Seeds: E2 20261116; calibration 11601
-(M0), 11603 (M3), 11604 (M4); E3 20261117; E4 20261118; E1 is noise-free. Every
+calibration 47 min, E3 83 s, E4 47 s, E5 31–51 s. Seeds: E2 20261116;
+calibration 11601 (M0), 11603 (M3), 11604 (M4); E3 20261117; E4 20261118;
+E5 20261122; E1 is noise-free. Every
 result file has a `.meta.json` sidecar with the seed, git commit, configuration
 hash and package versions. Parameters, with unit, source and evidence class:
 `data/asuc/parameters.csv`. Targets: `data/asuc/targets.csv`.
