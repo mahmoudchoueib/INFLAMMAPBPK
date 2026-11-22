@@ -52,6 +52,21 @@ Page and table locators are in `data/asuc/targets.csv` and
 | Yang 2017, Kim 2007 | abstracts / titles only | Cited as background; no parameter is taken from them. |
 | Portillo 2026 | full paper | Closest mechanistic prior art: four-equation TNF–receptor–antibody model with one infliximab compartment, clearance updated from trough concentration by a fitted inverse-Hill function. It has no ASUC parameterisation, no tissue or faecal compartment, no dose comparison and no analysis of a clearance estimator. This study differs on all four points. |
 
+**Note of 22 November 2026 (after the results; full texts added to `references/`).**
+The papers previously seen only as abstracts were checked in full. Fasanmade 2009
+Table 3 (p.1218): CL 0.407 L/day, V1 3.29 L, V2 4.13 L, Q 7.14 L/day, albumin
+exponent −1.54, ATI factor 1.471, sex factors 0.764 (CL) and 0.863 (V1), weight
+exponent 0.538, IIV 37.68% and 22.11%; infusions lasted about 2 h in the ACT trials
+(p.1212). **Q = 0.1668 does not appear in Fasanmade.** Battat 2021: formula p.513,
+0.627 L/d Youden cut-off p.514. Ternant 2021 Table 2 (p.6): all six values used
+match; target turnover kout is fixed at **20 /day**, which the M1-Ternant variant
+did not cover (see results, section 8). Whaley 2023 (p.1344, Fig. 4A) gives the
+covariate equations but its population values are only in Supplementary Table 2
+(not available), so the source of 0.1668 remains open; Whaley reports clearance in
+L/h. Kevans 2018 (p.664): median effective clearance 0.50 (0.19–1.41) L/day.
+Systemic-platform sources: Rosario 2015 Table 2, Vande Casteele 2019 Table 2,
+Thakre 2024 Table 1 and EMA EPAR II/0071 p.21 all match the registry.
+
 A further observation made while checking (recorded before modelling): the
 10 : 5 mg/kg ratio of faecal concentrations is 9.0 at the lower quartile, 4.8 at the
 median and 1.8 at the upper quartile on day 1 (8.0, 3.1 and 1.3 on day 3). The
@@ -136,7 +151,7 @@ than a five-fold range (so that a vague model cannot "predict" everything).
 is applied under all three readings of Q.
 
 - *Plausible true Q*: 0.15–2.2 L/day (inter-quartile range of published infliximab
-  models, Le Tilly 2020).
+  models, Le Tilly 2021).
 - *Consistent with the observed medians*: simulated day-1 and day-3 concentrations
   both within ±10% of 91.8 and 56.0 µg/mL (sensitivity: within the observed IQRs).
 - **Refuted** if, over scenarios that are both plausible and consistent, the

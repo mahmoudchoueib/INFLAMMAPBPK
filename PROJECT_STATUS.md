@@ -37,7 +37,9 @@ Regenerate with `python tasks.py asuc` (about 50 minutes). Dashboard page:
 Open points: the dose effect on estimated clearance is unexplained; several
 inputs are assumed because the paper does not state them (infusion duration,
 exact sampling times, assay limits); Ternant 2021, Fasanmade 2009 and Battat 2021
-were available only as abstracts or through a review.
+have now been checked in full text (22 November): all values used match, the
+source of Q = 0.1668 is still unknown, and Ternant's target turnover (20 /day)
+lies outside one assumed range without changing the E2 verdict.
 
 ## Systemic-to-tissue platform — status of 12 November 2026
 

@@ -113,7 +113,7 @@ Code: `asuc/experiments/e2_dose_dependence.py`.
 - **Supra-proportional faecal levels are possible, with a large target.**
   Criterion (b) is met in 4.8% (M3) and 4.0% (M4) of sets, with ratios up to 18.
   All of them have a tissue target of at least 6.3 nM (M4) or 6.9 nM (M3); the
-  literature value is 0.46 nM (Ternant 2021, abstract). **Mucosal sink saturation with a
+  literature value is 0.46 nM (Ternant 2021, Table 2). **Mucosal sink saturation with a
   literature-scale target (≤ 4.6 nM): refuted.**
 - (a) and (b) are never met together.
 
@@ -633,8 +633,15 @@ Figure: [M5: FcRn, dose and albumin](figures/m5_fcrn.png).
   True central volume was assumed to follow the estimator's weight and sex
   formula up to a scale factor. Q was the same for every patient in a virtual
   population.
-- Ternant 2021, Fasanmade 2009 and Battat 2021 values come from abstracts or from
-  the Con 2026 review; the full papers are not in `references/`.
+- Ternant 2021, Fasanmade 2009, Battat 2021, Kevans 2018 and the four systemic-model
+  sources were checked against their full texts on 22 November 2026; every value
+  used matches (details in the protocol, section 2, note of 22 November). One
+  assumption is outside the source: Ternant fixes target turnover at 20 /day,
+  above the assumed range (0.17–5.12 /day) of the M1-Ternant variant; a scratch
+  sensitivity run with 20 /day gave the same E2 verdict (largest 10 : 5 ratio
+  1.015). The source of Q = 0.1668 is still unknown: it is not in Fasanmade, and
+  Whaley 2023 reports its population values only in Supplementary Table 2, which
+  is not available.
 - The closest mechanistic prior work, Portillo 2026, models TNF–receptor–antibody
   binding with one infliximab compartment. It has no ASUC parameters, no tissue
   or faecal compartment, no dose comparison and no analysis of the estimator, so

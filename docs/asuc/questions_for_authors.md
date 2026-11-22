@@ -18,7 +18,8 @@ answer matters.
    produce estimates near those published: with Q at 4.0 or 7.14 L/day the model
    cannot reach the observed day-1 levels at any clearance, and the estimate falls
    to the lower bound of the search. Can you confirm L/day, and say where the value
-   comes from (it is not in the Fasanmade abstract; is it from Whaley 2023)?
+   comes from (it is not in Fasanmade 2009, whose Table 3 gives Q = 7.14 L/day;
+   is it from Whaley 2023, Supplementary Table 2, which reports in L/h)?
 2. **Were V1, V2 and Q held at the same values for every window**, including
    day 30 and day 90, and was V1 computed from baseline weight?
 3. **Was the fit one-parameter least squares on log concentration** (clearance only,

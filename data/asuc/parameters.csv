@@ -5,18 +5,18 @@ ASUC_EST_V1_WEIGHT_EXP,estimator V1 weight exponent,0.538,,,dimensionless,litera
 ASUC_EST_V1_FEMALE,estimator V1 female multiplier,0.863,,,dimensionless,literature estimate,Li Wai Suen 2026 doi:10.1053/j.gastro.2025.07.020,p.121 Statistical Analysis,
 ASUC_EST_V2,estimator peripheral volume,4.13,,,L,literature estimate,Li Wai Suen 2026 doi:10.1053/j.gastro.2025.07.020,p.121 Statistical Analysis; equals Fasanmade 2009 V2,
 ASUC_EST_Q,estimator intercompartmental clearance (unit not stated in source),0.1668,,,L/day (assumed reading); 4.0032 L/day if the unit is L/h,literature estimate,Li Wai Suen 2026 doi:10.1053/j.gastro.2025.07.020,p.121 Statistical Analysis: 'Q = 0.1668' with no unit,UNIT AMBIGUOUS: both readings are implemented; question for the authors
-ASUC_FAS_CL,Fasanmade typical clearance,0.407,,,L/day,literature estimate,Fasanmade 2009 doi:10.1007/s00228-009-0718-4,abstract (via literature-search export); Con 2026 Fig. 3 caption p.4,full paper not in references/
-ASUC_FAS_V1,Fasanmade central volume,3.29,,,L,literature estimate,Fasanmade 2009 doi:10.1007/s00228-009-0718-4,abstract; Con 2026 Fig. 3 caption p.4,
-ASUC_FAS_V2,Fasanmade peripheral volume,4.13,,,L,literature estimate,Fasanmade 2009 doi:10.1007/s00228-009-0718-4,abstract; Con 2026 Fig. 3 caption p.4,
-ASUC_FAS_Q,Fasanmade intercompartmental clearance,7.14,,,L/day,literature estimate,Fasanmade 2009 doi:10.1007/s00228-009-0718-4,abstract (7.14 +/- 0.489 L/day); Con 2026 Fig. 3 caption p.4,
-ASUC_FAS_IIV_CL,Fasanmade inter-individual variability of clearance,0.377,,,CV (fraction),literature estimate,Fasanmade 2009 doi:10.1007/s00228-009-0718-4,abstract,used as log-normal SD of true clearance in virtual populations
-ASUC_FAS_IIV_V1,Fasanmade inter-individual variability of V1,0.221,,,CV (fraction),literature estimate,Fasanmade 2009 doi:10.1007/s00228-009-0718-4,abstract,used as log-normal SD of true V1 in virtual populations
+ASUC_FAS_CL,Fasanmade typical clearance,0.407,,,L/day,literature estimate,Fasanmade 2009 doi:10.1007/s00228-009-0718-4,"full text Table 3 final model, p.1218 (0.407 L/day, RSE 2.5%)",full paper not in references/
+ASUC_FAS_V1,Fasanmade central volume,3.29,,,L,literature estimate,Fasanmade 2009 doi:10.1007/s00228-009-0718-4,"full text Table 3 final model, p.1218 (3.29 L; weight exponent 0.538, sex factor 1-0.137)",
+ASUC_FAS_V2,Fasanmade peripheral volume,4.13,,,L,literature estimate,Fasanmade 2009 doi:10.1007/s00228-009-0718-4,"full text Table 3 final model, p.1218",
+ASUC_FAS_Q,Fasanmade intercompartmental clearance,7.14,,,L/day,literature estimate,Fasanmade 2009 doi:10.1007/s00228-009-0718-4,"full text Table 3 final model, p.1218 (7.14 L/day, RSE 6.8%)",
+ASUC_FAS_IIV_CL,Fasanmade inter-individual variability of clearance,0.377,,,CV (fraction),literature estimate,Fasanmade 2009 doi:10.1007/s00228-009-0718-4,"full text Table 3 final model, p.1218 (37.68%)",used as log-normal SD of true clearance in virtual populations
+ASUC_FAS_IIV_V1,Fasanmade inter-individual variability of V1,0.221,,,CV (fraction),literature estimate,Fasanmade 2009 doi:10.1007/s00228-009-0718-4,"full text Table 3 final model, p.1218 (22.11%)",used as log-normal SD of true V1 in virtual populations
 ASUC_BAT_CL_REF,pre-dose formula reference clearance,0.407,,,L/day,literature estimate,Con 2026 doi:10.1093/ecco-jcc/jjag160,p.7 and p.8-9 formula (after Fasanmade 2009 and Battat 2021),CL = 0.407 x (ALB/4.1)^-1.54 x 1.471^ATI x 0.764^SEX
 ASUC_BAT_ALB_REF,pre-dose formula reference albumin,4.1,,,g/dL,literature estimate,Con 2026 doi:10.1093/ecco-jcc/jjag160,p.7 formula,
 ASUC_BAT_ALB_EXP,pre-dose formula albumin exponent,-1.54,,,dimensionless,literature estimate,Con 2026 doi:10.1093/ecco-jcc/jjag160,p.7 formula,
 ASUC_BAT_ATI,pre-dose formula antibody multiplier,1.471,,,dimensionless,literature estimate,Con 2026 doi:10.1093/ecco-jcc/jjag160,p.7 formula,ATI set to 0 in infliximab-naive patients
 ASUC_BAT_FEMALE,pre-dose formula female multiplier,0.764,,,dimensionless,literature estimate,Con 2026 doi:10.1093/ecco-jcc/jjag160,p.7 formula (SEX = 1 for female),
-ASUC_CUT_PREDOSE,pre-dose formula colectomy cut-off,0.627,,,L/day,literature estimate,Battat 2021 doi:10.1016/j.cgh.2020.03.072,abstract (via literature-search export); Con 2026 p.7,full paper not in references/
+ASUC_CUT_PREDOSE,pre-dose formula colectomy cut-off,0.627,,,L/day,literature estimate,Battat 2021 doi:10.1016/j.cgh.2020.03.072,"full text p.514 Results (AUROC, Youden: 0.627 L/d, sensitivity 80.0%, specificity 82.8%); formula p.513 Methods",full paper not in references/
 ASUC_CUT_ONTREATMENT,on-treatment early clearance cut-off,0.62,,,L/day,literature estimate,Li Wai Suen 2026 doi:10.1053/j.gastro.2025.07.020,p.126; defined as the cohort median split (p.121),
 ASUC_MW_IFX,infliximab molecular mass,149000,,,g/mol,literature estimate,Berends 2019 doi:10.1007/s10928-019-09652-5,p.544 Model development,
 ASUC_BER_CL,Berends typical clearance,0.404,,,L/day,literature estimate,Berends 2019 doi:10.1007/s10928-019-09652-5,Table 2 p.548,
@@ -27,28 +27,28 @@ ASUC_BER_BMAX,serum TNF baseline,0.00038,,,nmol/L,literature estimate,Berends 20
 ASUC_BER_KSS,serum TNF steady-state constant,13.6,,,nmol/L,literature estimate,Berends 2019 doi:10.1007/s10928-019-09652-5,p.547 text (13.6 nM); Table 2 prints 14,
 ASUC_BER_KINT,serum complex internalisation rate,0.984,,,1/day,literature estimate,Berends 2019 doi:10.1007/s10928-019-09652-5,Table 2 p.548,
 ASUC_BER_KDEG,serum TNF degradation rate,5.12,,,1/day,literature estimate,Berends 2019 doi:10.1007/s10928-019-09652-5,Table 2 p.548 (fixed by the authors after a sensitivity analysis),
-ASUC_TER_RC0,Ternant central target baseline,3.3,,,nmol/L,literature estimate,Ternant 2021 doi:10.3390/pharmaceutics13111821,abstract only (via literature-search export),full paper not in references/; latent target not measured TNF
-ASUC_TER_KCSS,Ternant central steady-state constant,15.4,,,nmol/L,literature estimate,Ternant 2021 doi:10.3390/pharmaceutics13111821,abstract only,
-ASUC_TER_KCINT,Ternant central complex elimination rate,0.17,,,1/day,literature estimate,Ternant 2021 doi:10.3390/pharmaceutics13111821,abstract only,
-ASUC_TER_RP0,Ternant peripheral target baseline,0.46,,,nmol/L,literature estimate,Ternant 2021 doi:10.3390/pharmaceutics13111821,abstract only,starting point for colon tissue target (M2)
-ASUC_TER_KPSS,Ternant peripheral steady-state constant,0.49,,,nmol/L,literature estimate,Ternant 2021 doi:10.3390/pharmaceutics13111821,abstract only,
-ASUC_TER_KPINT,Ternant peripheral complex elimination rate,0.0079,,,1/day,literature estimate,Ternant 2021 doi:10.3390/pharmaceutics13111821,abstract only,
-ASUC_LIT_Q_LOW,published infliximab Q lower quartile,0.15,,,L/day,literature estimate,Le Tilly 2020 doi:10.1111/bcp.14554,letter text (via literature-search export): Q median 0.74 L/day [IQR 0.15-2.2] over published models,defines the plausible range of true Q in E1
-ASUC_LIT_Q_MED,published infliximab Q median,0.74,,,L/day,literature estimate,Le Tilly 2020 doi:10.1111/bcp.14554,letter text,
-ASUC_LIT_Q_HIGH,published infliximab Q upper quartile,2.2,,,L/day,literature estimate,Le Tilly 2020 doi:10.1111/bcp.14554,letter text,
-ASUC_LIT_VP_IBD,average peripheral volume in IBD two-compartment models,2.5,,,L,literature estimate,Le Tilly 2020 doi:10.1111/bcp.14554,letter text (average of 11 IBD studies; VP IQR 1.5-3.1 over all models),
+ASUC_TER_RC0,Ternant central target baseline,3.3,,,nmol/L,literature estimate,Ternant 2021 doi:10.3390/pharmaceutics13111821,"full text Table 2 (final TMDD central + peripheral model), p.6",full paper not in references/; latent target not measured TNF
+ASUC_TER_KCSS,Ternant central steady-state constant,15.4,,,nmol/L,literature estimate,Ternant 2021 doi:10.3390/pharmaceutics13111821,"full text Table 2 (final TMDD central + peripheral model), p.6",
+ASUC_TER_KCINT,Ternant central complex elimination rate,0.17,,,1/day,literature estimate,Ternant 2021 doi:10.3390/pharmaceutics13111821,"full text Table 2 (final TMDD central + peripheral model), p.6",
+ASUC_TER_RP0,Ternant peripheral target baseline,0.46,,,nmol/L,literature estimate,Ternant 2021 doi:10.3390/pharmaceutics13111821,"full text Table 2 (final TMDD central + peripheral model), p.6",starting point for colon tissue target (M2)
+ASUC_TER_KPSS,Ternant peripheral steady-state constant,0.49,,,nmol/L,literature estimate,Ternant 2021 doi:10.3390/pharmaceutics13111821,"full text Table 2 (final TMDD central + peripheral model), p.6",
+ASUC_TER_KPINT,Ternant peripheral complex elimination rate,0.0079,,,1/day,literature estimate,Ternant 2021 doi:10.3390/pharmaceutics13111821,"full text Table 2 (final TMDD central + peripheral model), p.6",
+ASUC_LIT_Q_LOW,published infliximab Q lower quartile,0.15,,,L/day,literature estimate,Le Tilly 2021 (Br J Clin Pharmacol 87:1594-5; online 2020) doi:10.1111/bcp.14554,letter text (via literature-search export): Q median 0.74 L/day [IQR 0.15-2.2] over published models,defines the plausible range of true Q in E1
+ASUC_LIT_Q_MED,published infliximab Q median,0.74,,,L/day,literature estimate,Le Tilly 2021 (Br J Clin Pharmacol 87:1594-5; online 2020) doi:10.1111/bcp.14554,letter text,
+ASUC_LIT_Q_HIGH,published infliximab Q upper quartile,2.2,,,L/day,literature estimate,Le Tilly 2021 (Br J Clin Pharmacol 87:1594-5; online 2020) doi:10.1111/bcp.14554,letter text,
+ASUC_LIT_VP_IBD,average peripheral volume in IBD two-compartment models,2.5,,,L,literature estimate,Le Tilly 2021 (Br J Clin Pharmacol 87:1594-5; online 2020) doi:10.1111/bcp.14554,letter text (average of 11 IBD studies; VP IQR 1.5-3.1 over all models),
 ASUC_DEM_Q,Demaris hospitalised-UC model Q,0.146,,,L/day,literature estimate,Demaris 2025 doi:10.1093/ecco-jcc/jjae190.0102,conference abstract (via literature-search export): V1 6.52 L; V2 2.56 L; CL 0.339 L/day,abstract only
 ASUC_INFUSION,infusion duration,0.08333,0.04167,0.125,day,assumed,not stated in Li Wai Suen 2026,2 h (1-3 h) taken from usual practice; Portillo 2026 p.6 also simulates 2 h infusions,configurable; question for the authors
 ASUC_SAMPLE_JITTER,sampling time uncertainty around nominal study day,0,-0.25,0.25,day,assumed,not stated in Li Wai Suen 2026,nominal days 1 3 5 7 are taken as 24 72 120 168 h after infusion start,sensitivity analysis only
 ASUC_SERUM_LLOQ,serum assay lower limit of quantification,0.03,,,ug/mL,assumed,Brandse 2015 doi:10.1053/j.gastro.2015.04.016,p.351 Methods (Sanquin ELISA); the MabTrack LLOQ is not stated in Li Wai Suen 2026,half this value replaces undetectable levels in the estimator
 ASUC_FAECAL_LLOQ,faecal supernatant lower limit of quantification,0.03,,,ug/mL,assumed,Brandse 2015 doi:10.1053/j.gastro.2015.04.016,p.351 Methods,
 ASUC_SERUM_CV,serum assay proportional error (log SD),0.10,0,0.21,dimensionless,assumed,upper bound: Berends 2019 Table 2 residual error 0.21,assay CV not stated in Li Wai Suen 2026,
-ASUC_TRUE_CL,true linear clearance (population median),0.45,0.2,1.0,L/day,assumed,range spans Fasanmade 0.407; Kevans 2018 ASUC median 0.50 (0.19-1.41); Niyigena 2025 0.48 (abstracts),prior range for calibration,calibrated in B5
+ASUC_TRUE_CL,true linear clearance (population median),0.45,0.2,1.0,L/day,assumed,range spans Fasanmade 0.407 (Table 3 p.1218); Kevans 2018 doi:10.1093/ecco-jcc/jjy028 ASUC effective clearance median 0.50 (range 0.19-1.41) L/day (p.664 Results); Niyigena 0.48 not verified (no indexed source),prior range for calibration,calibrated in B5
 ASUC_TRUE_V1_SCALE,true V1 relative to the estimator formula,1.0,0.8,2.0,dimensionless,assumed,upper bound from Demaris 2025 V1 6.52 L (abstract),,calibrated in B5
 ASUC_TRUE_V2,true peripheral volume,2.5,1.5,4.2,L,assumed,range: Berends 1.64; Le Tilly IQR 1.5-3.1; Fasanmade 4.13,,calibrated in B5
 ASUC_TRUE_Q,true intercompartmental clearance,0.74,0.1,2.5,L/day,assumed,range: Le Tilly IQR 0.15-2.2 slightly widened; Fasanmade 7.14 examined separately in E1,,calibrated in B5
 ASUC_IIV_V2,inter-individual variability of true V2 (log SD),0.3,,,dimensionless,assumed,Berends 2019 reports 74% from 20 patients; a smaller value is assumed,,
-ASUC_TER_KDEG,degradation rate of Ternant-type targets,1.0,0.17,5.12,1/day,assumed,not in the Ternant 2021 abstract; bounded by Ternant kCint and Berends kdeg,,scanned in E2
+ASUC_TER_KDEG,degradation rate of Ternant-type targets,1.0,0.17,5.12,1/day,assumed,"not taken from Ternant 2021: its Table 2 (p.6) fixes target turnover kout at 20 /day (optimal fixed value, supplement Table S1); range bounded by Ternant kCint and Berends kdeg",,"Ternant's 20 /day lies above this range; scratch sensitivity 22 Nov 2026 (500 sets, kout 20) gave the same E2 verdict (largest 10:5 ratio 1.015)"
 ASUC_VT,colon tissue interstitial volume,0.4,0.1,0.6,L,assumed,illustrative colon interstitial volume already used in this repository (physiology/whole_body.py); not measured,,
 ASUC_QT,serum-to-colon tissue distributional clearance,0.1,0.01,1.0,L/day,assumed,no human measurement available,,scanned in E2; calibrated in B5
 ASUC_KP,colon interstitial : serum free-drug partition at steady state,0.3,0.1,0.5,dimensionless,assumed,no human measurement available,,
