@@ -25,7 +25,8 @@ The protocol was committed before any experiment ran.
 | Calibration and hold-out | 2-3 of 7 held-out targets predicted; the dose effect and the faecal dose ratio are not. Only the central volume is identified; leak, tissue target and stool recovery are not. |
 | E3, cut-off portability | **Refuted.** Pre-dose (>= 0.627) and on-treatment (>= 0.62 L/day) definitions disagree in 38-54% of virtual patients (kappa -0.01 to 0.28). |
 | E4, failure signatures | Exploratory and uninformative beyond its own assumptions. |
-| Not done | E5 and M5 (both optional). |
+| M5, FcRn / albumin / IgG (added after the results above; reduced calibration) | FcRn saturation does not reproduce the dose effect (refuted for plausible capacity). Albumin correlation reproduced in direction and size of rho, not the Fasanmade exponent. E3 verdict unchanged. |
+| Not done | E5 (optional). |
 
 Documents: [protocol](docs/asuc/protocol.md), [results](docs/asuc/results.md)
 (including failures and deviations), [clinician summary](docs/asuc/clinician_summary.md),

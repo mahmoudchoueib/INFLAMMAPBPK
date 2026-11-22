@@ -175,6 +175,8 @@ def _figure(e2_frame: pd.DataFrame, albumin: pd.DataFrame, out: Any) -> None:
     )
     axes[0].axvline(value("ASUC_FCRN_KM"), color=MUTED, lw=1, ls=":")
     axes[0].set_xscale("log")
+    axes[0].set_xticks([50, 100, 200, 500], ["50", "100", "200", "500"])
+    axes[0].minorticks_off()
     axes[0].set_ylim(0.85, 1.25)
     axes[0].set_xlabel("FcRn Km (µM; Kim 2007: 140)")
     axes[0].set_ylabel("Estimated early clearance, 10 : 5 mg/kg")
