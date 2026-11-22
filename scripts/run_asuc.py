@@ -1,7 +1,8 @@
 """Run the pre-registered ASUC infliximab clearance study (synthetic) end to end.
 
 Order: registry sync, E1, E2, calibration (B5, with hold-out and identifiability),
-E3, E4, then M5 (added after E1-E4; protocol M5 addendum). Results go to results/asuc/ (git-ignored, reproducible); the figures cited
+E3, E4, then M5 (added after E1-E4; protocol M5 addendum). Results go to
+results/asuc/ (git-ignored, reproducible); the figures cited
 in docs/asuc/results.md are copied to docs/asuc/figures/.
 Use ``--only e1 e2`` to run a subset (E3 and E4 need the calibration output).
 """
