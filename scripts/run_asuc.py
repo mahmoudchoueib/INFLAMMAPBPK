@@ -1,9 +1,9 @@
 """Run the pre-registered ASUC infliximab clearance study (synthetic) end to end.
 
 Order: registry sync, E1, E2, calibration (B5, with hold-out and identifiability),
-E3, E4. Results go to results/asuc/ (git-ignored, reproducible); the figures cited
+E3, E4, E5. Results go to results/asuc/ (git-ignored, reproducible); the figures cited
 in docs/asuc/results.md are copied to docs/asuc/figures/.
-Use ``--only e1 e2`` to run a subset (E3 and E4 need the calibration output).
+Use ``--only e1 e2`` to run a subset (E3, E4 and E5 need the calibration output).
 """
 
 from __future__ import annotations
@@ -20,6 +20,7 @@ from inflammappbpk.asuc.experiments import (
     e2_dose_dependence,
     e3_cutoff_portability,
     e4_failure_signatures,
+    e5_residual_exposure,
 )
 from inflammappbpk.asuc.parameters import sync_registry
 
@@ -30,6 +31,7 @@ STEPS = {
     "calibration": calibrate.run,
     "e3": e3_cutoff_portability.run,
     "e4": e4_failure_signatures.run,
+    "e5": e5_residual_exposure.run,
 }
 FIGURES = [
     "e1_estimator_artefact/bias_heatmap_day3",
@@ -38,6 +40,7 @@ FIGURES = [
     "calibration/true_clearance_posterior",
     "e3_cutoff_portability/kappa_by_albumin_link",
     "e4_failure_signatures/classifier_auroc",
+    "e5_residual_exposure/residual_exposure",
 ]
 
 

@@ -17,7 +17,9 @@ from inflammappbpk.asuc.experiments import (
     e2_dose_dependence,
     e3_cutoff_portability,
     e4_failure_signatures,
+    e5_residual_exposure,
 )
+from inflammappbpk.asuc.vpop import default_hyperparameters
 
 
 @pytest.fixture
@@ -94,3 +96,32 @@ def test_calibration_feeds_e3_and_e4(small_study):
     assert {row["features"] for row in saved["classifier"]} == set(
         e4_failure_signatures.FEATURE_SETS
     )
+
+
+def test_e5_labels_output_and_exposure_declines_after_last_dose(tmp_path, monkeypatch):
+    calibration_dir = tmp_path / "results/asuc/calibration"
+    calibration_dir.mkdir(parents=True)
+    accepted = pd.DataFrame([{**default_hyperparameters(), "distance": d} for d in (0.1, 0.2)])
+    for model_id in e5_residual_exposure.MODELS:
+        accepted.to_csv(calibration_dir / f"accepted_{model_id}.csv", index=False)
+    out = tmp_path / "results/asuc/e5_residual_exposure"
+    out.mkdir(parents=True)
+    monkeypatch.setattr(e5_residual_exposure, "output_dir", lambda name: out)
+    monkeypatch.setattr(e5_residual_exposure, "project_root", lambda: tmp_path)
+    monkeypatch.setattr(e5_residual_exposure, "PATIENTS_PER_SET", 4)
+    summary = e5_residual_exposure.run()
+    _labelled(out)
+    assert summary["virtual_patients_per_model"] == 2 * 4
+    assert (out / "residual_exposure.png").stat().st_size > 5000
+    exposure = pd.read_csv(out / "exposure.csv")
+    arms = 2 * len(e5_residual_exposure.FIRST_DOSES) * len(e5_residual_exposure.SALVAGE_DOSES)
+    assert len(exposure) == arms * 2 * len(e5_residual_exposure.OFFSETS) * 3
+    # No infliximab after day 4: serum and free tissue drug fall from the switch onwards.
+    # (Target-bound tissue drug may rise while free target is resynthesised.)
+    free = exposure[exposure.quantity.isin(["serum", "tissue_free"])]
+    for _, group in free.groupby(
+        ["model", "first_mg_kg", "salvage_mg_kg", "switch_day", "quantity"]
+    ):
+        assert np.all(np.diff(group.sort_values("days_after_switch")["median"]) < 0)
+    below = pd.read_csv(out / "time_below_levels.csv")
+    assert below.share_above_at_switch.between(0, 1).all()
