@@ -8,7 +8,7 @@ because no joint distribution is published (an assumption).
 from __future__ import annotations
 
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 from scipy.stats import norm, truncnorm
@@ -66,6 +66,9 @@ HYPERPARAMETERS: dict[str, tuple[str, str, str]] = {
     "f_tnf": ("ASUC_F_TNF", "linear", "M4"),
     "theta_cl": ("ASUC_THETA_CL", "linear", "M4"),
     "phi_tnf": ("ASUC_PHI_TNF", "linear", "M4"),
+    "fcrn_km": ("ASUC_FCRN_KM", "log", "M5"),
+    "fcrn_pmax": ("ASUC_FCRN_PMAX", "linear", "M5"),
+    "alb_synth": ("ASUC_ALB_SYNTH", "linear", "M5"),
 }
 
 
@@ -100,6 +103,46 @@ def sample_prior(model_id: str, draws: int, rng: np.random.Generator) -> dict[st
             else low + u * (high - low)
         )
     return sample
+
+
+def protein_loss_state(
+    albumin: np.ndarray,
+    weight: np.ndarray,
+    fcrn_km: np.ndarray | float,
+    fcrn_pmax: np.ndarray | float,
+    alb_synth: np.ndarray | float,
+) -> tuple[np.ndarray, np.ndarray]:
+    """Enteric protein clearance (L/day) and endogenous IgG (umol/L) implied by albumin (M5).
+
+    Albumin (g/L) is taken at steady state between synthesis (``alb_synth`` x the
+    healthy rate) and FcRn-dependent catabolism plus enteric loss (Kim 2007 eq. 1-3,
+    Table 1); the loss clearance that closes the balance is floored at 0. IgG is the
+    steady state of healthy IgG synthesis against FcRn-dependent catabolism (Km
+    ``fcrn_km`` umol/L, rescued fraction ``fcrn_pmax``) plus the same loss.
+    """
+    alb = np.asarray(albumin, dtype=float) / value("ASUC_ALB_MW") * 1000.0  # g/L -> umol/L
+    kint_a, v1_a = value("ASUC_KIM_ALB_KINT"), value("ASUC_KIM_ALB_V1")
+    jmax_a, km_a, alb_h = (
+        value("ASUC_KIM_ALB_JMAX"),
+        value("ASUC_KIM_ALB_KM"),
+        value("ASUC_KIM_ALB_REF"),
+    )
+
+    def albumin_catabolism(c: np.ndarray | float) -> np.ndarray:  # L/day/kg
+        result: np.ndarray = np.asarray(kint_a * v1_a - jmax_a / (km_a + c))
+        return result
+
+    synthesis = alb_synth * albumin_catabolism(alb_h) * alb_h  # umol/day/kg
+    loss = np.maximum(synthesis / alb - albumin_catabolism(alb), 0.0)  # L/day/kg
+    uptake = value("ASUC_KIM_IGG_KINT") * value("ASUC_KIM_IGG_V1")
+    jmax = np.asarray(fcrn_pmax) * uptake * fcrn_km
+    igg_h = value("ASUC_KIM_IGG_REF")
+    production = (uptake - jmax / (fcrn_km + igg_h)) * igg_h
+    # (uptake + loss) G (Km + G) - Jmax G - production (Km + G) = 0, positive root.
+    a = uptake + loss
+    b = a * fcrn_km - jmax - production
+    igg = (-b + np.sqrt(b * b + 4.0 * a * production * fcrn_km)) / (2.0 * a)
+    return loss * np.asarray(weight, dtype=float), igg
 
 
 @dataclass(frozen=True)
@@ -206,6 +249,18 @@ def draw_patients(
         theta_cl=h["theta_cl"],
         phi_tnf=h["phi_tnf"],
     )
+    if MODEL_IDS.index(model_id) >= MODEL_IDS.index("M5"):
+        cl_ple, igg = protein_loss_state(
+            covariates.albumin, covariates.weight, h["fcrn_km"], h["fcrn_pmax"], h["alb_synth"]
+        )
+        parameters = replace(
+            parameters,
+            fcrn_pmax=h["fcrn_pmax"],
+            fcrn_km=h["fcrn_km"] * 1000.0,  # umol/L -> nmol/L
+            igg=igg * 1000.0,
+            igg_ref=value("ASUC_KIM_IGG_REF") * 1000.0,
+            cl_ple=cl_ple,
+        )
     return restrict_to_model(parameters, model_id)
 
 

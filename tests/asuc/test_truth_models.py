@@ -41,6 +41,10 @@ def rich_parameters():
         f_tnf=np.array([0.2, 0.6, 0.9]),
         theta_cl=0.8,
         phi_tnf=0.5,
+        fcrn_pmax=0.926,
+        fcrn_km=140000.0,
+        igg=np.array([30000.0, 60000.0, 80700.0]),
+        cl_ple=np.array([0.02, 0.1, 0.3]),
     )
 
 
@@ -63,6 +67,7 @@ def test_mass_balance_per_pathway_and_nonnegativity(model_id):
     assert (r.eliminated["faecal_serum"][:, -1] > 0).all() == (level >= 3)
     assert (r.eliminated["faecal_tissue"][:, -1] > 0).all() == (level >= 3)
     assert np.allclose(r.inflammation, 1.0) == (level < 4)
+    assert (r.eliminated["enteric_protein_loss"][:, -1] > 0).all() == (level >= 5)
 
 
 def test_m0_matches_closed_form_and_oracle_equals_clearance():
@@ -101,12 +106,20 @@ def test_models_are_nested_exactly():
     doses = np.array([[375.0, 0.0]])
     reference = simulate(base, [0.0, 4.0], doses, TIMES).serum
     # Switching a mechanism on with zero strength reproduces the simpler model.
-    for change in [dict(rt0=0.0, qt=0.0), dict(cl_bleed=0.0, k_shed=0.0), dict(k_infl=0.0)]:
+    for change in [
+        dict(rt0=0.0, qt=0.0),
+        dict(cl_bleed=0.0, k_shed=0.0),
+        dict(k_infl=0.0),
+        dict(fcrn_pmax=0.0, cl_ple=0.0),
+    ]:
         same = simulate(replace(base, **change), [0.0, 4.0], doses, TIMES).serum
         np.testing.assert_allclose(same, reference, rtol=1e-10)
-    full, restricted = rich_parameters(), restrict_to_model(rich_parameters(), "M4")
+    full, restricted = rich_parameters(), restrict_to_model(rich_parameters(), MODEL_IDS[-1])
     for name in full.__dataclass_fields__:
         assert np.array_equal(getattr(full, name), getattr(restricted, name)), name
+    below = restrict_to_model(full, "M4")
+    assert np.all(below.fcrn_pmax == 0) and np.all(below.cl_ple == 0)
+    assert below.k_infl == full.k_infl and np.array_equal(below.k_shed, full.k_shed)
     with pytest.raises(ValueError, match="Unknown model"):
         restrict_to_model(base, "M9")
 
@@ -183,3 +196,40 @@ def test_every_asuc_parameter_is_sourced_classified_and_mirrored_in_the_registry
     for pid, item in table.items():
         assert float(registry.loc[pid, "value"]) == pytest.approx(item.value, rel=1e-12), pid
         assert registry.loc[pid, "evidence_class"] == item.evidence_class
+
+
+def test_m5_reduces_to_m4_exactly_when_fcrn_and_protein_loss_are_off():
+    doses = np.array([[375.0, 0.0], [375.0, 750.0], [750.0, 375.0]])
+    m4 = simulate(restrict_to_model(rich_parameters(), "M4"), [0.0, 4.0], doses, TIMES)
+    off = replace(rich_parameters(), fcrn_pmax=0.0, cl_ple=0.0)
+    m5 = simulate(restrict_to_model(off, "M5"), [0.0, 4.0], doses, TIMES)
+    assert np.array_equal(m4.serum, m5.serum)
+    for name in PATHWAYS:
+        assert np.array_equal(m4.eliminated[name], m5.eliminated[name]), name
+
+
+def test_m5_fcrn_saturation_raises_proteolysis_with_dose_but_only_slightly():
+    """Infliximab adds ~2% to the FcRn load of ~81 uM endogenous IgG (protocol M5 addendum)."""
+    # Inflammation and the tissue target are switched off so that only FcRn depends on dose.
+    rich = replace(rich_parameters(), cl_ple=0.0, igg=80700.0, k_infl=0.0, rt0=0.0)
+    p = restrict_to_model(rich, "M5")
+    low = simulate(p, [0.0], np.array([[375.0]]), TIMES).oracle_clearance(0.0, 7.0)
+    high = simulate(p, [0.0], np.array([[750.0]]), TIMES).oracle_clearance(0.0, 7.0)
+    ratio = high["proteolysis"] / low["proteolysis"]
+    assert (ratio > 1.0).all() and (ratio < 1.02).all()
+    # Less endogenous IgG means more FcRn protection and lower proteolytic clearance.
+    lean = simulate(replace(p, igg=30000.0), [0.0], np.array([[375.0]]), TIMES)
+    assert (lean.oracle_clearance(0.0, 7.0)["proteolysis"] < low["proteolysis"]).all()
+
+
+def test_m5_protein_loss_is_its_own_pathway_and_reaches_the_lumen():
+    p = restrict_to_model(replace(rich_parameters(), k_infl=0.0), "M5")
+    r = simulate(p, [0.0], np.array([[375.0]]), TIMES)
+    oracle = r.oracle_clearance(0.0, 7.0)
+    np.testing.assert_allclose(oracle["enteric_protein_loss"], [0.02, 0.1, 0.3], rtol=1e-6)
+    shed = r.faecal_shed(3.0)
+    expected = sum(
+        r.eliminated[k][:, r.index(3.0)] - r.eliminated[k][:, r.index(2.0)]
+        for k in ("faecal_serum", "faecal_tissue", "enteric_protein_loss")
+    )
+    np.testing.assert_allclose(shed, expected, rtol=1e-12)

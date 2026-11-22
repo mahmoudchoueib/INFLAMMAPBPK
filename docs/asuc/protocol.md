@@ -281,3 +281,123 @@ antibodies (which would shorten exposure). In M4 the inflammation state, which
 scales proteolysis and faecal loss, continues to evolve with tissue TNF
 neutralisation by infliximab alone. Synthetic output; not a dosing or switching
 recommendation.
+
+## M5 addendum (written before M5 was run)
+
+Written on 22 November 2026, **after** the results of E1–E4 for M0–M4 had been
+seen (`docs/asuc/results.md`), and before any M5 code was run. It is therefore a
+pre-registration of the M5 experiments only, not of the decision to add M5. The
+pre-registered M0–M4 analyses, numbers and verdicts are unchanged.
+
+### Why
+
+Low albumin goes with high infliximab clearance (Fasanmade 2009: exponent −1.54;
+Battat pre-dose formula; PREDICT-UC: Spearman −0.27 between early clearance and
+day-0 albumin, target D02). FcRn protects both IgG and albumin from catabolism,
+and a protein-losing colitis loses both into the lumen. M5 asks whether that
+shared biology reproduces the albumin association, and whether FcRn saturation
+by a high dose could give the higher estimated clearance at 10 mg/kg that no
+model M0–M4 produced.
+
+### Structure (M5 = M4 + two mechanisms)
+
+1. **FcRn-dependent proteolysis.** The saturable recycling model of Kim 2007
+   (doi:10.1016/j.clim.2006.09.001, eq. 2–3, Table 1): catabolic rate
+   k_cat = k_int − J_max / [V1 (Km + C)]. Infliximab is assumed to compete for
+   FcRn like endogenous IgG (same Km). Writing p_max = J_max / (k_int V1 Km)
+   (the fraction of endocytosed IgG rescued at zero load), proteolytic clearance
+   becomes CL × m, with
+   m = [1 − p_max / (1 + (G + C_free)/Km)] / [1 − p_max / (1 + G_ref/Km)],
+   where G is the patient's endogenous IgG, C_free free serum infliximab and
+   G_ref the healthy IgG of Kim 2007. m = 1 for a patient with healthy IgG and no
+   drug; p_max = 0 switches FcRn off (m ≡ 1). This is the whole-body model's
+   FcRn formulation (`fcrn/mechanism.py`: free receptor reduced by competing
+   endogenous IgG) in the plasma-concentration form of Kim 2007, because the
+   whole-body module's own rates are explicitly hypothetical.
+2. **Enteric protein loss.** Serum is lost into the lumen at clearance CL_PLE
+   (L/day), scaled by I(t) like the M3 leak. Loss is assumed size-independent
+   ("bulk" loss), so it removes infliximab, IgG and albumin at the same plasma
+   clearance. The infliximab lost is intact and counts in the faecal
+   observation. It has its own cumulative eliminated state.
+3. **Per-patient link to albumin and IgG.** The patient's day-0 albumin (the
+   sampled covariate) is taken to be at steady state between synthesis and
+   (FcRn-dependent catabolism + enteric loss), with the albumin kinetics of Kim
+   2007 Table 1. With albumin synthesis s × the healthy rate,
+   CL_PLE = max(0, s × P_alb / ALB − k_cat,alb(ALB) × V1,alb) × weight.
+   Endogenous IgG G is the steady state of IgG synthesis (healthy rate) against
+   FcRn-dependent catabolism + CL_PLE (positive root of a quadratic). G and
+   CL_PLE are held constant over days 0–7 (IgG and albumin half-lives are about
+   three weeks); I(t) still scales the loss.
+4. M5 does not use the phenomenological albumin exponent of E3: in M5 the
+   albumin link comes from the mechanism only (exponent 0).
+
+### New parameters (all entered in `data/asuc/parameters.csv`)
+
+| Parameter | Value | Range | Class | Source |
+|---|---|---|---|---|
+| Healthy IgG concentration G_ref | 80.7 µM | — | literature estimate | Kim 2007 Table 1 |
+| IgG uptake rate k_int | 0.18 /day | — | literature estimate | Kim 2007 Table 1 (from Waldmann and Strober) |
+| IgG vascular volume V1 | 42.0 mL/kg | — | literature estimate | Kim 2007 Table 1 |
+| FcRn Km for IgG (also used for infliximab) | 140 µM | 35–560 (×/÷4, assumed) | literature estimate | Kim 2007 Table 1 |
+| p_max for infliximab | 0.926 | 0.5–1.0 | assumed | derived from Kim 2007 Table 1 for endogenous IgG: J_max / (k_int V1 Km) = 0.98 / (0.18 × 0.042 × 140); applying it to infliximab is the assumption |
+| Albumin healthy concentration, k_int, J_max, Km, V1 | 570 µM, 0.157 /day, 1.96 µmol/day/kg, 319 µM, 45.5 mL/kg | — | literature estimate | Kim 2007 Table 1 |
+| Albumin molar mass | 67.0 kg/mol | — | literature estimate | implied by Kim 2007 Table 1 (38.2 mg/mL = 570 µM) |
+| Albumin synthesis relative to healthy, s | 0.75 | 0.5–1.0 | hypothesis | no measurement in ASUC; reduced synthesis in inflammation is the reason for s < 1 |
+| For plausibility only: α1-antitrypsin clearance | 104 ± 14 mL/day in Crohn's disease, 17.5 ± 2 in controls (mean ± SEM) | — | measured | Hundegger 1992 (PMID 1441675, abstract) |
+
+Contrary evidence recorded in advance: Fischbach 1987 (doi:10.1136/gut.28.4.386,
+abstract) found that α1-antitrypsin clearance did **not** correlate with serum
+albumin in chronic IBD, while Grill 1984 (doi:10.1097/00005176-198401000-00013,
+abstract) found an inverse relation. The albumin–loss link of M5 is therefore a
+hypothesis.
+
+Prior knowledge held before running (arithmetic, not a result): healthy IgG is
+about 81 µM; peak serum infliximab after 10 mg/kg is about 1.2–1.6 µM. A
+10 mg/kg dose therefore adds about 2% to the FcRn load. With the Kim 2007
+values, m at the 10 mg/kg peak is about 1.01 and about 1.005 at 5 mg/kg, so a
+clearance ratio well below 1.10 is expected.
+
+### Experiments and criteria
+
+**E2 on M5.** As E2: 2,000 parameter sets from the M4 ranges plus the M5 ranges
+(Km log-uniform, p_max and s uniform), identical typical patients (74.6 kg man,
+albumin 27.1 g/L) at 5 and 10 mg/kg, criteria (a)–(d) unchanged (ratio ≥ 1.10;
+faecal ratio ≥ 2.5; serum ratio difference ≥ −0.01; levels inside the IQRs).
+Seed 20261122. Separate entry point; the pre-registered E2 run is not changed.
+
+- M5 **can** reproduce the dose pattern if any set meets (a)–(d) together.
+- **FcRn saturation as the explanation of the dose effect is refuted for
+  literature-plausible capacity** if no set with Km within 70–280 µM (Kim 2007
+  ×/÷2) and p_max ≥ 0.5 meets (a). The largest ratio and its parameter set are
+  reported regardless.
+
+**Reduced calibration of M5.** ABC rejection as in section 5, same calibration
+statistics as M3/M4 (serum and 5 mg/kg faecal), **2,000 draws only, labelled
+reduced** (the M3/M4 runs used 12,000), accept the closest 5% (100 sets),
+seed 11605. Hold-out test with the pre-registered rule, reported with the
+caveat that 100 accepted sets give wide intervals.
+
+**Albumin-association check (M5).** The 40 closest accepted sets, 250 virtual
+patients each, covariates sampled as in E3, the trial dose mix (91 : 44) and
+salvage doses as in E3. Per set: Spearman ρ between the early clearance
+estimate and day-0 albumin, and the slope of log true clearance (days 0–7) on
+log albumin.
+
+- (A1) size of ρ: the median over sets lies in [−0.42, −0.10] (Fisher-z 95%
+  interval of the published −0.27 for n = 132);
+- (A2) size of the albumin exponent: the median slope lies in [−2.31, −1.03]
+  (Fasanmade −1.54 ×/÷1.5; Fasanmade is a different, non-ASUC population);
+- M5 **reproduces** the albumin associations if A1 and A2 hold; **direction
+  only** if both medians are negative but A1 or A2 fails; **fails** otherwise.
+- Literature plausibility of the loss: the median virtual-patient CL_PLE is
+  reported next to the α1-antitrypsin clearances above. Sets whose median
+  CL_PLE exceeds 0.3 L/day (about three times the Crohn's disease mean) are
+  flagged as implausible, and A1/A2 are also reported on the remaining sets.
+
+**E3 on M5.** E3's scenario code on the 40 closest M5 sets, albumin exponent 0
+(link from the mechanism), sex factor 1 and 0.764 (two scenarios), seed
+20261123. M5 **changes the E3 verdict** if kappa ≥ 0.6 in either scenario
+(the M0/M3 verdict was "refuted": kappa < 0.6 in every scenario).
+
+No parameter will be changed after the runs to make a criterion pass. If a
+criterion fails, the failure is reported.

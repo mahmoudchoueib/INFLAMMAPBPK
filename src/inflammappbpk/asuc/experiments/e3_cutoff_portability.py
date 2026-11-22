@@ -55,7 +55,9 @@ def _scenario(
     accepted = pd.read_csv(path).sort_values("distance").head(PARAMETER_SETS)
     n = len(accepted) * PATIENTS_PER_SET
     hyper = {
-        name: np.repeat(accepted[name].to_numpy(), PATIENTS_PER_SET) for name in HYPERPARAMETERS
+        name: np.repeat(accepted[name].to_numpy(), PATIENTS_PER_SET)
+        for name in HYPERPARAMETERS
+        if name in accepted  # calibration files written before M5 lack its parameters
     }
     covariates = sample_covariates(n, rng)
     salvage = assign_salvage(n, rng)

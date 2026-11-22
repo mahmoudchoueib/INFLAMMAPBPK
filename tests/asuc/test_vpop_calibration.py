@@ -44,7 +44,12 @@ def test_covariates_follow_the_published_cohort_summaries():
 def test_prior_respects_recorded_ranges_and_model_nesting():
     rng = np.random.default_rng(2)
     assert hyperparameter_names("M0") == ["cl_median", "v1_scale", "v2", "q"]
-    assert set(hyperparameter_names("M4")) == set(HYPERPARAMETERS)
+    assert set(hyperparameter_names("M5")) == set(HYPERPARAMETERS)
+    assert set(hyperparameter_names("M4")) == set(HYPERPARAMETERS) - {
+        "fcrn_km",
+        "fcrn_pmax",
+        "alb_synth",
+    }
     prior = sample_prior("M3", 500, rng)
     for name in hyperparameter_names("M3"):
         low, high = bounds(HYPERPARAMETERS[name][0])
@@ -217,3 +222,24 @@ def test_e1_runs_and_writes_labelled_results(tmp_path, monkeypatch):
     assert exact["bias_day3|0.1668 L/day"].abs().max() < 1e-4
     assert summary["verdict"] in {"supported", "refuted", "undetermined"}
     assert common.targets().loc["T01", "value"] == 91.8
+
+
+def test_m5_protein_loss_state_closes_the_albumin_and_igg_balances():
+    from inflammappbpk.asuc.vpop import protein_loss_state
+
+    albumin = np.array([15.0, 27.1, 38.2])
+    weight = np.full(3, 70.0)
+    loss, igg = protein_loss_state(albumin, weight, 140.0, 0.926, 1.0)
+    # Healthy albumin with healthy synthesis: no loss and healthy IgG (Kim 2007 Table 1).
+    assert loss[2] == pytest.approx(0.0, abs=1e-12)
+    assert igg[2] == pytest.approx(value("ASUC_KIM_IGG_REF"), rel=1e-9)
+    assert loss[0] > loss[1] > 0 and igg[0] < igg[1] < igg[2]
+    # The IgG root satisfies synthesis = (FcRn-dependent catabolism + loss) x IgG.
+    uptake = value("ASUC_KIM_IGG_KINT") * value("ASUC_KIM_IGG_V1")
+    jmax = 0.926 * uptake * 140.0
+    ref = value("ASUC_KIM_IGG_REF")
+    synthesis = (uptake - jmax / (140.0 + ref)) * ref
+    balance = (uptake - jmax / (140.0 + igg) + loss / weight) * igg
+    np.testing.assert_allclose(balance, synthesis, rtol=1e-9)
+    # Less synthesis leaves less of the albumin deficit to be explained by loss.
+    assert (protein_loss_state(albumin, weight, 140.0, 0.926, 0.5)[0] <= loss).all()

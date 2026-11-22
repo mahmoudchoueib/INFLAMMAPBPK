@@ -15,6 +15,7 @@ experiment ran, commit `5463089`). Deviations from it are listed in section 8.
 | Is the early clearance a property of the patient's elimination, or partly a product of the method? | **Partly a product of the method.** With the distribution parameters fixed as printed, the same day-1 and day-3 levels are produced by true clearances from 0.20 to 0.60 L/day, depending on how fast the drug distributes. The estimate overstates true clearance by a median of 36% in scenarios that match the published levels, and it falls from day 3 to day 7 to day 30 in a patient whose clearance never changes (E1: hypothesis supported). |
 | Which mechanisms reproduce the published observations together? | **None of those tested reproduces the higher estimated clearance at 10 mg/kg.** Serum TNF binding, a saturable tissue target, faecal loss and an inflammation feedback all leave the estimate equal or lower at the higher dose (E2). Supra-proportional faecal levels need a tissue target of at least 6.3 nM, about 14 times the literature value. Mucosal sink saturation with a literature-scale target is refuted. |
 | Are the ≥0.62 (on-treatment) and ≥0.627 L/day (pre-dose) cut-offs interchangeable? | **No (refuted under the pre-registered criterion).** In every scenario the two definitions agree little better than chance (kappa −0.01 to 0.28) and label the same virtual patient differently in 38–54% of cases. The pre-dose formula labels 60% of this cohort "high clearance", largely by sex (E3). |
+| *(Added later, M5)* Do FcRn saturation and protein-losing colitis change these answers? | **No for the dose effect and for E3; partly for albumin.** FcRn saturation by 10 mg/kg raises the estimate by at most 0.7% (refuted for plausible FcRn capacity). The albumin–clearance correlation is reproduced in direction and size (ρ −0.22 vs −0.27), but the albumin exponent of true clearance is −0.58, not −1.54. Cut-off agreement stays near chance (kappa 0.10–0.13). M5 was added after the other results were seen (section M5). |
 | *(Exploratory)* Which bedside measurements separate the two kinds of failure? | **Not answered.** In the assumed model, serum level, clearance estimate and faecal level barely separate the two kinds of failure (AUROC 0.54–0.59). The apparent value of CRP and albumin change (0.73) is built into the model (E4). |
 | *(Added later, descriptive)* How much infliximab remains when a patient is switched to another treatment on day 7 or 14? | **Substantial in every simulated arm.** At a day-7 switch, 98–100% of virtual patients still have serum infliximab above 3 µg/mL (median 30 µg/mL after a single 5 mg/kg dose); the median time to fall below 3 µg/mL is about a month after the switch, and longer after a salvage dose or 10 mg/kg. Patients with high true clearance clear it much faster. Extrapolated beyond the calibration data (E5). |
 
@@ -450,6 +451,130 @@ What this means, and what it does not:
 
 Figure: [serum and free tissue infliximab after a switch](figures/residual_exposure.png).
 
+## M5 — FcRn, albumin and IgG
+
+**Added after the results above had been seen.** Pre-registered in the M5
+addendum of [protocol.md](protocol.md) (commit `ba1e286`), written before any M5
+code ran. Code: `asuc/truth_models.py` (M5), `asuc/vpop.py`
+(`protein_loss_state`), `asuc/experiments/m5_fcrn.py`; output:
+`results/asuc/m5/`. Run time 4 min.
+
+**What M5 adds to M4.** (1) Proteolytic clearance depends on FcRn occupancy, in
+the saturable form fitted to human IgG data by Kim 2007 (Km 140 µM; endogenous
+IgG competes; infliximab is assumed to compete like endogenous IgG). (2) Enteric
+protein loss: whole serum lost into the lumen at a clearance that removes
+infliximab, IgG and albumin alike, with its own eliminated state; the
+infliximab lost counts in the faecal level. (3) Each virtual patient's loss is
+derived from their day-0 albumin by an albumin steady state (Kim 2007 albumin
+kinetics, albumin synthesis s × healthy, s a hypothesis between 0.5 and 1), and
+their IgG from the IgG steady state with the same loss. With every M5 parameter
+switched off, M5 reproduces M4 exactly, and M0–M4 outputs were checked
+bit-identical before and after the change.
+
+### (b) E2 on M5: can FcRn saturation by 10 mg/kg raise the estimate?
+
+2,000 parameter sets, typical patient (74.6 kg man, albumin 27.1 g/L),
+criteria unchanged.
+
+| Criterion | M5 |
+|---|---|
+| (a) clearance ratio ≥ 1.10 | 0% |
+| (b) faecal ratio ≥ 2.5 | 1.8% |
+| (c) serum ratio not lower | 100% |
+| (d) levels inside IQRs | 14.4% |
+| all four | 0% |
+
+- **No.** The largest ratio of estimated early clearance (10 : 5 mg/kg) is
+  1.007 over all 2,000 sets (Km 353 µM, p_max 0.99) and 1.003 over the 999 sets
+  with FcRn values near Kim 2007 (Km 70–280 µM, p_max ≥ 0.5). Median 1.00
+  (central 90%: 0.95–1.00). **FcRn saturation as the explanation of the dose
+  effect: refuted for literature-plausible capacity** (pre-registered rule).
+- The reason is the one stated in advance: endogenous IgG is about 70–80 µM
+  and 10 mg/kg adds about 1–1.5 µM of infliximab, so the FcRn load changes by
+  about 2%. Within the ranges scanned (Km down to 35 µM, up to 560 µM), no
+  combination comes near a 10% change.
+- The largest **true** clearance ratio (days 0–7) is 1.11, in one set with a
+  large tissue target (112 nM) and fast shedding; its estimated ratio is 0.84,
+  in the wrong direction. This is the saturable-tissue-sink behaviour already
+  seen in M3 and M4, not FcRn.
+- Supra-proportional faecal levels (b) again need a tissue target of at least
+  7.4 nM (16 × Ternant's value). (a) and (b) are never met together.
+
+### Reduced calibration of M5 (REDUCED: 2,000 draws)
+
+The M3 and M4 calibrations used 12,000 draws; this one used 2,000 to stay
+within the time limit, so its 100 accepted sets give wide intervals.
+
+| | M5 (reduced) |
+|---|---|
+| Draws / accepted | 2,000 / 100 |
+| Distance tolerance reached (best draw) | 0.97 (0.43) |
+| True clearance, population median (L/day) | 0.43 (0.27–0.62) |
+| Share of true clearance leaving in faeces (incl. protein loss) | 23% (8–48%) |
+| Early estimate 5 / 10 mg/kg (L/day) | 0.54 (0.39–0.66) / 0.51 (0.40–0.67) |
+| 10 : 5 ratio of early estimates | 0.98 (0.86–1.10) |
+| Faecal median day 1, 5 / 10 mg/kg (µg/mL) | 1.8 (0.8–3.8) / 3.6 (1.4–8.2) |
+
+Hold-out (pre-registered rule): **3 of 7 predicted** — H2 at 5 mg/kg, H3, and
+H4 on day 3 (0.26, interval 0.01 to 0.58, just narrower than the 0.6 limit).
+Not predicted: H1 on both days (interval too wide), H2 at 10 mg/kg (0.51,
+0.40–0.67: the published 0.69 lies outside), H4 on day 1 (interval too wide).
+The H4 day-3 pass is the first H4 pass in the study; it rests on 100 accepted
+sets and an interval only just inside the width limit, so it is weak. Enteric
+protein loss links faecal drug to clearance, which pushes the correlation the
+right way.
+
+Identifiability: as in M0–M4, only the central volume (IQR ratio 0.48) is
+identified. The FcRn Km (1.05), p_max (0.93) and albumin synthesis (0.81) are
+not identified by the aggregate targets.
+
+### (a) Does M5 reproduce the albumin association?
+
+40 closest accepted sets, 250 virtual patients each, trial dose mix, salvage
+doses as in E3.
+
+| Pre-registered check | Published | M5, median over sets (central 90%) | Within band? |
+|---|---|---|---|
+| A1 Spearman ρ, early estimate vs day-0 albumin | −0.27 (band −0.42 to −0.10) | −0.22 (−0.43 to −0.01) | yes |
+| A2 albumin exponent of true clearance | −1.54 (band −2.31 to −1.03) | −0.58 (−1.05 to −0.06) | **no** |
+
+**Verdict: direction only.** M5 produces the correlation of the published size
+with the clearance *estimate*, but the underlying dependence of true clearance
+on albumin is about a third of the Fasanmade exponent. In M5 the rank
+correlation of *true* clearance with albumin is −0.27 (−0.58 to −0.02) with an
+exponent of only −0.58: between-patient variation in clearance that has nothing
+to do with albumin dilutes the correlation, and the estimate weakens it a little
+further (−0.22). So a correlation of the published size is compatible with an
+albumin exponent well below Fasanmade's; the published −0.27 does not by itself
+require a strong albumin effect on clearance.
+
+- The derived enteric protein clearance is plausible: median 0.057 L/day over
+  sets (75% of virtual patients have some loss), against a faecal
+  α1-antitrypsin clearance of 0.104 L/day in Crohn's disease and 0.018 in
+  controls (Hundegger 1992). No accepted set was flagged as implausible
+  (> 0.3 L/day), so the "plausible subset" result is identical.
+- Median endogenous IgG 71 µM (healthy reference 81 µM). Lower IgG means more
+  FcRn protection of infliximab, which works *against* the albumin association;
+  the enteric loss dominates.
+- The link from albumin to protein loss is a hypothesis; one study found no
+  correlation between α1-antitrypsin clearance and albumin in IBD (Fischbach
+  1987), another an inverse one (Grill 1984).
+
+### (c) E3 on M5
+
+| Scenario | Kappa (trial mix) | Labelled differently | Rank correlation of pre-dose formula with true clearance |
+|---|---|---|---|
+| Albumin link from the mechanism, no sex effect | 0.10 | 48% | 0.24 |
+| Same, women's clearance × 0.764 as in the formula | 0.13 | 48% | 0.35 |
+
+**The E3 verdict does not change** (kappa < 0.6 in both scenarios; refuted). A
+mechanistic albumin link gives the pre-dose formula some ranking ability
+(rank correlation 0.24–0.35) but agreement with the on-treatment cut-off stays
+near chance. The 10 mg/kg threshold matching 0.62 at 5 mg/kg is 0.60 L/day,
+and 8% of virtual patients change class between doses, as in M0 and M3.
+
+Figure: [M5: FcRn, dose and albumin](figures/m5_fcrn.png).
+
 ## 6. Negative results and failures, collected
 
 1. No mechanism tested reproduces the higher estimated clearance at 10 mg/kg
@@ -474,12 +599,21 @@ Figure: [serum and free tissue infliximab after a switch](figures/residual_expos
    percentage points between randomised arms.
 10. E5: tissue does not lag serum by the pre-registered criterion; free tissue
     concentrations follow serum at a near-constant ratio after the switch.
+11. M5 (added later): FcRn saturation does not reproduce the dose effect (largest
+    estimated ratio 1.007 of 2,000 sets; criterion 1.10). M5 reproduces the
+    albumin correlation only in direction and size of ρ, not the Fasanmade
+    albumin exponent (−0.58 vs −1.54). It does not change the E3 verdict. Its
+    calibration is reduced (2,000 draws) and its FcRn parameters are not
+    identified.
 
 ## 7. What was not done
 
 - **E5** (residual exposure at a switch) was not part of the original run; it
   was added on 22 November 2026 under a protocol addendum (section E5 above).
-- **M5** (FcRn/albumin/IgG module): optional in the brief, not run.
+- **M5** (FcRn/albumin/IgG module) was not run with the original study. It was
+  added afterwards (section M5) with a **reduced** calibration (2,000 draws);
+  M5 was not run through E1, E4 or E5, and its calibration was not repeated at the
+  12,000 draws used for M3 and M4.
 - Day-30 and day-90 clearance were not calibration or hold-out targets: the
   dosing between day 7 and day 90 is not given in the paper. E1 reports them
   under an assumed 0–2–6-week schedule only.
@@ -538,15 +672,29 @@ Figure: [serum and free tissue infliximab after a switch](figures/residual_expos
    observation on target-bound tissue drug in the E5 section is not
    pre-registered. The E5 figure legend was moved inside a panel after the
    first run (layout only).
+9. **M5 was added after the main results had been seen.** The protocol listed
+   M5 as "not planned". Its addendum (protocol, "M5 addendum", commit `ba1e286`)
+   was written after E1–E4 were known but before any M5 code ran. Knowing that
+   no M0–M4 structure produced the dose effect and that E3 was refuted shaped
+   the choice to test M5 and its questions; the arithmetic expectation that
+   FcRn saturation would be too small was written down beforehand. Details the
+   addendum left open: the albumin-check simulation used its own seed
+   (20261124); the M5 calibration writes `results/asuc/calibration/accepted_M5.csv`
+   so that E3's code can be reused unchanged; the M5 figure's axis ticks were
+   fixed after the first render (layout only). No M5 parameter was changed after
+   the runs. M0–M4 outputs were verified bit-identical before and after M5 was
+   added, so no earlier result changed.
 
 ## 10. Reproducing these results
 
 `python tasks.py asuc` (or `python scripts/run_asuc.py`) regenerates every table
-and figure under `results/asuc/` and copies the seven figures cited here to
+and figure under `results/asuc/` and copies the figures cited here to
 `docs/asuc/figures/`. Run times on the development laptop: E1 3 s, E2 12 s,
-calibration 47 min, E3 83 s, E4 47 s, E5 31–51 s. Seeds: E2 20261116;
-calibration 11601 (M0), 11603 (M3), 11604 (M4); E3 20261117; E4 20261118;
-E5 20261122; E1 is noise-free. Every
+calibration 47 min, E3 83 s, E4 47 s, E5 31–51 s, M5 4 min
+(`python scripts/run_asuc.py --only m5`). Seeds: E2 20261116; calibration
+11601 (M0), 11603 (M3), 11604 (M4); E3 20261117; E4 20261118; E5 20261122;
+E1 is noise-free; M5: E2 20261122, reduced calibration 11605, albumin check
+20261124, E3 20261123. Every
 result file has a `.meta.json` sidecar with the seed, git commit, configuration
 hash and package versions. Parameters, with unit, source and evidence class:
 `data/asuc/parameters.csv`. Targets: `data/asuc/targets.csv`.

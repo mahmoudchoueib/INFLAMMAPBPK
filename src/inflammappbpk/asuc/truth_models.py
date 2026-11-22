@@ -7,7 +7,9 @@ Hierarchy (each level switches one mechanism on; see docs/asuc/protocol.md):
 * M2  + colon tissue compartment with target binding (quasi-steady state);
 * M3  + faecal loss from serum (bleeding) and from free tissue drug (shedding);
 * M4  + inflammation state I(t) scaling leak, tissue TNF production and
-        proteolytic clearance, falling as tissue TNF is neutralised.
+        proteolytic clearance, falling as tissue TNF is neutralised;
+* M5  + FcRn-dependent proteolysis with endogenous IgG competing (Kim 2007) and
+        enteric protein loss of whole serum into the lumen (protocol M5 addendum).
 
 Internal units: drug amounts nmol, concentrations nmol/L, volumes L, clearances
 L/day, rates 1/day, time day. Reported drug concentrations are ug/mL and doses mg.
@@ -30,8 +32,15 @@ from inflammappbpk.asuc.estimators import oracle_clearance
 from inflammappbpk.asuc.parameters import value
 from inflammappbpk.units import mg_to_nmol
 
-MODEL_IDS = ("M0", "M1", "M2", "M3", "M4")
-PATHWAYS = ("proteolysis", "serum_target", "tissue_target", "faecal_serum", "faecal_tissue")
+MODEL_IDS = ("M0", "M1", "M2", "M3", "M4", "M5")
+PATHWAYS = (
+    "proteolysis",
+    "serum_target",
+    "tissue_target",
+    "faecal_serum",
+    "faecal_tissue",
+    "enteric_protein_loss",
+)
 _STATES = (
     "central",
     "peripheral",
@@ -39,9 +48,12 @@ _STATES = (
     "tissue",
     "tissue_target_total",
     "inflammation",
-    *("eliminated_" + name for name in PATHWAYS),
+    *("eliminated_" + name for name in PATHWAYS[:-1]),
     "serum_auc",
     "dose_in",
+    # Last, and integrated only when present: an always-zero extra state would change
+    # the solver's error norm and so the M0-M4 results.
+    "eliminated_" + PATHWAYS[-1],
 )
 _N = len(_STATES)
 _IDX = {name: i for i, name in enumerate(_STATES)}
@@ -68,6 +80,11 @@ class TruthParameters:
     Inflammation (M4): ``k_infl`` response rate (1/day; 0 holds I = 1), ``f_tnf``
     TNF-driven fraction, ``theta_cl`` effect on proteolysis, ``phi_tnf`` feedback
     on tissue TNF production.
+    FcRn and protein loss (M5): ``fcrn_pmax`` fraction of endocytosed drug rescued
+    at zero FcRn load (0 switches FcRn off), ``fcrn_km`` in vivo FcRn Km (nmol/L),
+    ``igg`` endogenous IgG and ``igg_ref`` the IgG at which the FcRn multiplier is
+    1 (nmol/L), ``cl_ple`` enteric protein loss of whole serum (L/day) at baseline
+    inflammation.
     """
 
     cl: np.ndarray | float
@@ -91,6 +108,11 @@ class TruthParameters:
     f_tnf: np.ndarray | float = 0.0
     theta_cl: np.ndarray | float = 0.0
     phi_tnf: np.ndarray | float = 0.0
+    fcrn_pmax: np.ndarray | float = 0.0
+    fcrn_km: np.ndarray | float = 140000.0
+    igg: np.ndarray | float = 80700.0
+    igg_ref: np.ndarray | float = 80700.0
+    cl_ple: np.ndarray | float = 0.0
 
     def broadcast(self) -> tuple[dict[str, np.ndarray], int]:
         """Every field as a float array of common shape (P,), and the patient count P."""
@@ -106,10 +128,10 @@ class TruthParameters:
             data = np.asarray(getattr(self, f.name), dtype=float)
             if not np.isfinite(data).all() or (data < 0).any():
                 raise ValueError(f"{f.name} must be finite and nonnegative")
-        for name in ("v1", "v2", "vt", "kp", "kss_c", "kss_t"):
+        for name in ("v1", "v2", "vt", "kp", "kss_c", "kss_t", "fcrn_km", "igg_ref"):
             if (np.asarray(getattr(self, name)) <= 0).any():
                 raise ValueError(f"{name} must be positive")
-        for name in ("f_tnf", "phi_tnf"):
+        for name in ("f_tnf", "phi_tnf", "fcrn_pmax"):
             if (np.asarray(getattr(self, name)) > 1).any():
                 raise ValueError(f"{name} must lie in [0, 1]")
         active = np.asarray(self.rc0) > 0
@@ -134,6 +156,8 @@ def restrict_to_model(parameters: TruthParameters, model_id: str) -> TruthParame
         changes.update(cl_bleed=0.0, k_shed=0.0)
     if level < 4:
         changes.update(k_infl=0.0, f_tnf=0.0, theta_cl=0.0, phi_tnf=0.0)
+    if level < 5:
+        changes.update(fcrn_pmax=0.0, cl_ple=0.0)
     return replace(parameters, **changes)
 
 
@@ -180,7 +204,11 @@ class TruthResult:
     def faecal_shed(self, time: float, window: float = 1.0) -> np.ndarray:
         """Intact drug entering the lumen over the ``window`` days before ``time`` (mg)."""
         a, b = self.index(time - window), self.index(time)
-        total = self.eliminated["faecal_serum"] + self.eliminated["faecal_tissue"]
+        total = (
+            self.eliminated["faecal_serum"]
+            + self.eliminated["faecal_tissue"]
+            + self.eliminated["enteric_protein_loss"]
+        )
         result: np.ndarray = total[:, b] - total[:, a]
         return result
 
@@ -240,6 +268,9 @@ def simulate(
     cl_scale = 1.0 + p.theta_cl
     kint_v1, kint_vt = p.kint_c * p.v1, p.kint_t * p.vt
     one_minus_phi, one_minus_f = 1.0 - p.phi_tnf, 1.0 - p.f_tnf
+    fcrn_ref = 1.0 - p.fcrn_pmax / (1.0 + p.igg_ref / p.fcrn_km)
+    enteric = bool((p.cl_ple > 0).any())
+    n_states = _N if enteric else _N - 1
 
     def derived(y: np.ndarray) -> tuple[np.ndarray, ...]:
         c_total = y[_IDX["central"]] / p.v1
@@ -250,13 +281,15 @@ def simulate(
         return c_total, c_free, t_total, t_free, target_free
 
     def rhs(_: float, flat: np.ndarray, rate: np.ndarray) -> np.ndarray:
-        y = flat.reshape(_N, patients)
+        y = flat.reshape(n_states, patients)
         c_total, c_free, t_total, t_free, target_free = derived(y)
         inflammation = y[_IDX["inflammation"]]
         d = np.zeros_like(y)
         to_peripheral = p.q * (c_free - y[_IDX["peripheral"]] / p.v2)
         to_tissue = p.qt * (c_free - t_free / p.kp)
-        proteolysis = p.cl * (1.0 + p.theta_cl * inflammation) / cl_scale * c_free
+        # Kim 2007 eq. 3 with infliximab competing like endogenous IgG; exactly 1 if pmax = 0.
+        fcrn = (1.0 - p.fcrn_pmax / (1.0 + (p.igg + c_free) / p.fcrn_km)) / fcrn_ref
+        proteolysis = p.cl * (1.0 + p.theta_cl * inflammation) / cl_scale * c_free * fcrn
         serum_complex = c_total - c_free
         tissue_complex = t_total - t_free
         serum_target = kint_v1 * serum_complex
@@ -286,9 +319,13 @@ def simulate(
         d[_IDX["eliminated_faecal_tissue"]] = faecal_tissue
         d[_IDX["serum_auc"]] = c_total
         d[_IDX["dose_in"]] = rate
+        if enteric:
+            protein_loss = p.cl_ple * inflammation * c_total
+            d[_IDX["central"]] -= protein_loss
+            d[_IDX["eliminated_enteric_protein_loss"]] = protein_loss
         return d.ravel()
 
-    y = np.zeros((_N, patients))
+    y = np.zeros((n_states, patients))
     y[_IDX["serum_target_total"]] = p.rc0
     y[_IDX["tissue_target_total"]] = p.rt0
     y[_IDX["inflammation"]] = 1.0
@@ -297,12 +334,12 @@ def simulate(
     boundaries = np.unique(
         np.r_[0.0, times, starts[starts <= horizon], ends[ends <= horizon], horizon]
     )
-    output = np.empty((len(times), _N, patients))
+    output = np.empty((len(times), n_states, patients))
     flat = y.ravel()
     for index, start in enumerate(boundaries):
         at_start = np.isclose(times, start, atol=1e-12, rtol=0)
         if at_start.any():
-            output[at_start] = flat.reshape(_N, patients)
+            output[at_start] = flat.reshape(n_states, patients)
         if index == len(boundaries) - 1:
             break
         end = boundaries[index + 1]
@@ -316,6 +353,8 @@ def simulate(
         flat = solution.y[:, -1]
 
     states = np.moveaxis(output, 0, -1)  # (state, patient, time)
+    if not enteric:
+        states = np.concatenate([states, np.zeros((1, *states.shape[1:]))])
     if not np.isfinite(states).all():
         raise RuntimeError("Non-finite truth-model state")
     drug = states[[_IDX["central"], _IDX["peripheral"], _IDX["tissue"]]]

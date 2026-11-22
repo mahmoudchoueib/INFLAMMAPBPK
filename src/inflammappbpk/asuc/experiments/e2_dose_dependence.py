@@ -102,7 +102,9 @@ def evaluate(model: str, rng: np.random.Generator) -> pd.DataFrame:
         frame[f"shed_day3_mg_{tag}"] = trial.truth.faecal_shed(3.0)
         oracle = trial.truth.oracle_clearance(0.0, 7.0)
         frame[f"oracle_total_{tag}"] = oracle["total"]
-        frame[f"oracle_faecal_{tag}"] = oracle["faecal_serum"] + oracle["faecal_tissue"]
+        frame[f"oracle_faecal_{tag}"] = (
+            oracle["faecal_serum"] + oracle["faecal_tissue"] + oracle["enteric_protein_loss"]
+        )
         frame[f"oracle_target_{tag}"] = oracle["serum_target"] + oracle["tissue_target"]
         for day, target_id in zip((1, 3), ids, strict=True):
             row = obs.loc[target_id]

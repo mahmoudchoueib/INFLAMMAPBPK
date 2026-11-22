@@ -125,3 +125,25 @@ def test_e5_labels_output_and_exposure_declines_after_last_dose(tmp_path, monkey
         assert np.all(np.diff(group.sort_values("days_after_switch")["median"]) < 0)
     below = pd.read_csv(out / "time_below_levels.csv")
     assert below.share_above_at_switch.between(0, 1).all()
+
+
+def test_m5_runs_end_to_end_and_labels_the_calibration_reduced(small_study, monkeypatch):
+    from inflammappbpk.asuc.experiments import m5_fcrn
+
+    monkeypatch.setattr(m5_fcrn, "output_dir", e2_dose_dependence.output_dir)
+    monkeypatch.setattr(m5_fcrn, "project_root", e3_cutoff_portability.project_root)
+    monkeypatch.setattr(m5_fcrn, "ABC_DRAWS", 40)
+    monkeypatch.setattr(m5_fcrn, "PARAMETER_SETS", 2)
+    monkeypatch.setattr(m5_fcrn, "PATIENTS_PER_SET", 60)
+    summary = m5_fcrn.run()
+    saved = _labelled(small_study / "m5")
+    assert saved["reduced_calibration"]["label"].startswith("REDUCED")
+    assert summary["e2_on_m5"]["parameter_sets"] == 40
+    assert summary["albumin_check"]["all_sets"]["verdict"] in {
+        "reproduces",
+        "direction only",
+        "fails",
+    }
+    assert len(summary["e3_on_m5"]["kappa"]) == 2
+    assert (small_study / "calibration/accepted_M5.csv").exists()
+    assert (small_study / "m5/m5_fcrn.png").stat().st_size > 5000
