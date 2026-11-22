@@ -26,6 +26,7 @@ from typing import Any
 import numpy as np
 from scipy.integrate import solve_ivp
 
+from inflammappbpk.asuc.estimators import oracle_clearance
 from inflammappbpk.asuc.parameters import value
 from inflammappbpk.units import mg_to_nmol
 
@@ -169,14 +170,12 @@ class TruthResult:
     def oracle_clearance(self, start: float, end: float) -> dict[str, np.ndarray]:
         """True time-averaged clearance (L/day) per pathway over [start, end] (days)."""
         a, b = self.index(start), self.index(end)
-        exposure = self.serum_auc[:, b] - self.serum_auc[:, a]
-        if np.any(exposure <= 0):
-            raise ValueError("Serum AUC must increase over the window")
-        result = {
-            name: (data[:, b] - data[:, a]) / exposure for name, data in self.eliminated.items()
-        }
-        result["total"] = np.sum(list(result.values()), axis=0)
-        return result
+        return oracle_clearance(
+            {name: data[:, a] for name, data in self.eliminated.items()},
+            {name: data[:, b] for name, data in self.eliminated.items()},
+            self.serum_auc[:, a],
+            self.serum_auc[:, b],
+        )
 
     def faecal_shed(self, time: float, window: float = 1.0) -> np.ndarray:
         """Intact drug entering the lumen over the ``window`` days before ``time`` (mg)."""
@@ -235,7 +234,12 @@ def simulate(
 
     ksyn_c = p.kdeg_c * p.rc0
     ksyn_t = p.kdeg_t * p.rt0
-    baseline_target = np.where(p.rt0 > 0, p.rt0, 1.0)
+    has_target = p.rt0 > 0
+    baseline_target = np.where(has_target, p.rt0, 1.0)
+    # Loop-invariant factors, hoisted without changing the order of any operation.
+    cl_scale = 1.0 + p.theta_cl
+    kint_v1, kint_vt = p.kint_c * p.v1, p.kint_t * p.vt
+    one_minus_phi, one_minus_f = 1.0 - p.phi_tnf, 1.0 - p.f_tnf
 
     def derived(y: np.ndarray) -> tuple[np.ndarray, ...]:
         c_total = y[_IDX["central"]] / p.v1
@@ -252,11 +256,11 @@ def simulate(
         d = np.zeros_like(y)
         to_peripheral = p.q * (c_free - y[_IDX["peripheral"]] / p.v2)
         to_tissue = p.qt * (c_free - t_free / p.kp)
-        proteolysis = p.cl * (1.0 + p.theta_cl * inflammation) / (1.0 + p.theta_cl) * c_free
+        proteolysis = p.cl * (1.0 + p.theta_cl * inflammation) / cl_scale * c_free
         serum_complex = c_total - c_free
         tissue_complex = t_total - t_free
-        serum_target = p.kint_c * p.v1 * serum_complex
-        tissue_target = p.kint_t * p.vt * tissue_complex
+        serum_target = kint_v1 * serum_complex
+        tissue_target = kint_vt * tissue_complex
         faecal_serum = p.cl_bleed * inflammation * c_total
         faecal_tissue = p.k_shed * inflammation * t_free * p.vt
         d[_IDX["central"]] = (
@@ -269,11 +273,11 @@ def simulate(
             ksyn_c - p.kdeg_c * serum_target_free - p.kint_c * serum_complex
         )
         d[_IDX["tissue_target_total"]] = (
-            ksyn_t * (1.0 - p.phi_tnf + p.phi_tnf * inflammation)
+            ksyn_t * (one_minus_phi + p.phi_tnf * inflammation)
             - p.kdeg_t * target_free
             - p.kint_t * tissue_complex
         )
-        goal = (1.0 - p.f_tnf) + p.f_tnf * np.where(p.rt0 > 0, target_free / baseline_target, 1.0)
+        goal = one_minus_f + p.f_tnf * np.where(has_target, target_free / baseline_target, 1.0)
         d[_IDX["inflammation"]] = p.k_infl * (goal - inflammation)
         d[_IDX["eliminated_proteolysis"]] = proteolysis
         d[_IDX["eliminated_serum_target"]] = serum_target

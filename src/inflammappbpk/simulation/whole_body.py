@@ -5,7 +5,7 @@ import numpy as np
 from inflammappbpk.fcrn.mechanism import FcRn
 from inflammappbpk.physiology.whole_body import illustrative_organs
 from inflammappbpk.tmdd.mechanism import Target
-from inflammappbpk.transport.pores import pore_flux_unchecked, reflection_flux
+from inflammappbpk.transport.pores import pore_flux_unchecked
 
 #: Shared inert target for organs without an assigned target (avoids per-call construction).
 _NO_TARGET = Target()
@@ -139,7 +139,8 @@ class WholeBody:
                     cv_i, ci, o.ps * small, o.lymph * small, o.reflection
                 ) + pore_flux_unchecked(cv_i, ci, o.ps * large, o.lymph * large, o.large_reflection)
             else:
-                flux = reflection_flux(cv_i, ci, o.ps, o.lymph, o.reflection)
+                # reflection_flux arithmetic without per-call validation (done in Organ).
+                flux = o.ps * (cv_i - ci) + o.lymph * (1 - o.reflection) * cv_i
             d[j] -= flux
             d[j + 1] += flux - o.lymph * ci
             d[2] += o.lymph * ci

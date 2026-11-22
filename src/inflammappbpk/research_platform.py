@@ -12,7 +12,7 @@ from inflammappbpk.fcrn import FcRn
 from inflammappbpk.physiology import disease_region, illustrative_organs
 from inflammappbpk.simulation import Dose, WholeBody, simulate
 from inflammappbpk.tmdd import Target
-from inflammappbpk.units import Q_
+from inflammappbpk.units import mg_to_nmol
 
 
 @dataclass(frozen=True)
@@ -327,11 +327,7 @@ def physiology_table(config: Scenario):
 
 def run_scenario(config: Scenario):
     model = build_model(config)
-    amount: float = (
-        (Q_(config.dose_amount_mg(), "mg") / Q_(config.molecular_mass, "g/mol"))
-        .to("nmol")
-        .magnitude
-    )
+    amount = mg_to_nmol(config.dose_amount_mg(), config.molecular_mass)
     doses = [
         Dose(i * config.interval_days * 24, amount, config.route) for i in range(config.dose_count)
     ]

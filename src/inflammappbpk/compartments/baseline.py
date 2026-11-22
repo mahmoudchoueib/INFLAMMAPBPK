@@ -50,6 +50,7 @@ class LinearPK:
 
     def analytical(self, times, doses):
         out = np.zeros((4, len(times)))
+        matrix = self.matrix()
         for dose in doses:
             if dose.route not in {"iv", "sc"}:
                 raise ValueError("Unknown route")
@@ -57,7 +58,7 @@ class LinearPK:
             v[self.iv_index if dose.route == "iv" else self.sc_index] = dose.amount
             for i, t in enumerate(times):
                 if t >= dose.time:
-                    out[:, i] += expm(self.matrix() * (t - dose.time)) @ v
+                    out[:, i] += expm(matrix * (t - dose.time)) @ v
         return Trajectory(np.asarray(times), out, self.names, 0)
 
     def descriptors(self):

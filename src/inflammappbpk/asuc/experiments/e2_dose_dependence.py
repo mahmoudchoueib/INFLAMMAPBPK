@@ -28,10 +28,6 @@ from inflammappbpk.asuc.experiments.common import (
 from inflammappbpk.asuc.parameters import bounds, value
 from inflammappbpk.asuc.truth_models import TruthParameters
 from inflammappbpk.asuc.vpop import (
-    ALBUMIN_MEAN,
-    CRP_MEDIAN,
-    WEIGHT_MEAN,
-    Covariates,
     assign_salvage,
     default_hyperparameters,
     draw_patients,
@@ -39,6 +35,7 @@ from inflammappbpk.asuc.vpop import (
     sample_covariates,
     sample_prior,
     simulate_trial,
+    typical_covariates,
 )
 
 SEED = 20261116
@@ -51,21 +48,12 @@ SERUM_RATIO_DIFFERENCE_MIN = -0.01
 LITERATURE_TARGET_LIMIT = 10.0  # multiples of Ternant's peripheral target baseline
 
 
-def _typical_covariates(n: int) -> Covariates:
-    return Covariates(
-        weight=np.full(n, WEIGHT_MEAN),
-        female=np.zeros(n, dtype=bool),
-        albumin=np.full(n, ALBUMIN_MEAN),
-        crp=np.full(n, CRP_MEDIAN),
-    )
-
-
 def _patients(
     model: str, rng: np.random.Generator
 ) -> tuple[TruthParameters, dict[str, np.ndarray]]:
     base = "M1" if model == "M1-Ternant" else model
     hyper = sample_prior(base, DRAWS, rng)
-    patients = draw_patients(base, hyper, _typical_covariates(DRAWS), rng, variability=False)
+    patients = draw_patients(base, hyper, typical_covariates(DRAWS), rng, variability=False)
     if model == "M1-Ternant":
         low, high = bounds("ASUC_TER_KDEG")
         kdeg = np.exp(rng.uniform(np.log(low), np.log(high), DRAWS))
@@ -84,7 +72,7 @@ def evaluate(model: str, rng: np.random.Generator) -> pd.DataFrame:
     """Simulate every parameter set of ``model`` at both doses; one row per set."""
     patients, hyper = _patients(model, rng)
     base = "M1" if model == "M1-Ternant" else model
-    covariates = _typical_covariates(DRAWS)
+    covariates = typical_covariates(DRAWS)
     trials = {
         dose: simulate_trial(
             base,

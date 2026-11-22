@@ -1,1 +1,1 @@
-"""Reserved inference namespace; scientific implementation is pending."""
+"""Reduced-model estimation, profiles, Bayesian terminal model and whole-body sensitivities."""

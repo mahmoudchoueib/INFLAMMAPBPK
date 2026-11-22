@@ -33,3 +33,6 @@ presentations/**/.chart-data-*/
 
 # archived large generated tables stay on disk only
 archive/**/tissue_candidate_trajectories.csv
+
+graphify-out/
+.claude/worktrees/

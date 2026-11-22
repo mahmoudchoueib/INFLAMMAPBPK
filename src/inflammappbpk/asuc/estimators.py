@@ -220,8 +220,9 @@ def oracle_clearance(
 ) -> dict[str, np.ndarray]:
     """True time-averaged clearance (L/day) per elimination pathway over a window.
 
-    ``eliminated_*`` map pathway name to cumulative amount eliminated (nmol) at
-    the window start and end; ``auc_*`` are cumulative serum AUC (nmol*day/L).
+    ``eliminated_*`` map pathway name to cumulative amount eliminated at the window
+    start and end; ``auc_*`` are cumulative serum AUC in the matching unit (for
+    example nmol and nmol*day/L, or mg and ug*day/mL).
     Returns the per-pathway values and their sum under ``"total"``.
     """
     exposure = np.asarray(auc_end, dtype=float) - np.asarray(auc_start, dtype=float)

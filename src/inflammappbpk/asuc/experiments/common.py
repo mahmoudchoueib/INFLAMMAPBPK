@@ -16,7 +16,8 @@ from matplotlib.colors import LinearSegmentedColormap
 from matplotlib.figure import Figure
 
 from inflammappbpk.asuc import SYNTHETIC_NOTICE
-from inflammappbpk.paths import data_root, project_root
+from inflammappbpk.asuc.calibration import targets as targets
+from inflammappbpk.paths import project_root
 from inflammappbpk.provenance import run_metadata
 
 #: Chart roles (validated reference palette; categorical slots in fixed order).
@@ -31,11 +32,6 @@ def output_dir(experiment: str) -> Path:
     path = project_root() / "results" / "asuc" / experiment
     path.mkdir(parents=True, exist_ok=True)
     return path
-
-
-def targets() -> pd.DataFrame:
-    """Published aggregate targets (data/asuc/targets.csv), indexed by target id."""
-    return pd.read_csv(data_root() / "asuc/targets.csv").set_index("target_id")
 
 
 def _plain(item: Any) -> Any:

@@ -245,9 +245,8 @@ def rank_measurements(
         raise ValueError("Design settings must be finite")
     if min(budget, cv, noise_floor) <= 0 or minimum_gap < 0 or target_fold <= 1:
         raise ValueError("Invalid design budget, noise, spacing or exposure contrast")
-    costs = {c: float((costs or {}).get(c, 1.0)) for c in channels}
-    assert costs is not None
-    if any(not np.isfinite(v) or v <= 0 for v in costs.values()):
+    unit_costs = {c: float((costs or {}).get(c, 1.0)) for c in channels}
+    if any(not np.isfinite(v) or v <= 0 for v in unit_costs.values()):
         raise ValueError("Assay costs must be positive")
     names = list(accepted)
     if not set(names) <= set(curves.candidate):
@@ -263,13 +262,14 @@ def rank_measurements(
     ]
     if not pairs:
         return pd.DataFrame(), {
-            "status": "No candidate pairs exceed requested free-AUC contrast",
+            "status": f"No candidate pairs exceed requested {target_column} contrast",
             "pairs": 0,
         }
     options = []
     for channel in channels:
         for day in sorted(set(days)):
             vals = {n: float(np.interp(day, g.day, g[channel])) for n, g in groups.items()}
+            # separation_score(...) ** 2 inline: sqrt-then-square would not be bit-identical.
             separation = np.array(
                 [
                     (vals[a] - vals[b]) ** 2
@@ -285,12 +285,12 @@ def rank_measurements(
     while True:
         legal = []
         for i, (channel, day, signal) in enumerate(options):
-            if i in used or costs[channel] > remaining + 1e-9:
+            if i in used or unit_costs[channel] > remaining + 1e-9:
                 continue
             if any(1e-9 < abs(day - r["day"]) < minimum_gap for r in selected):
                 continue
             score = float(np.sqrt(np.min(cumulative + signal)))
-            legal.append((score, -costs[channel], -day, i))
+            legal.append((score, -unit_costs[channel], -day, i))
         if not legal:
             break
         score, _, _, index = max(legal)
@@ -298,14 +298,14 @@ def rank_measurements(
             break
         channel, day, signal = options[index]
         cumulative += signal
-        remaining -= costs[channel]
+        remaining -= unit_costs[channel]
         used.add(index)
         selected.append(
             {
                 "order": len(selected) + 1,
                 "channel": channel,
                 "day": day,
-                "cost": costs[channel],
+                "cost": unit_costs[channel],
                 "worst_pair_separation": score,
             }
         )

@@ -26,7 +26,9 @@ from inflammappbpk.paths import data_root
 
 #: Virtual patients per arm in each simulated population (2:1 as in the trial).
 ARM_SIZES = {5.0: 100, 10.0: 50}
-#: Populations simulated together in one stacked solve.
+#: Populations simulated together in one stacked solve. The solver's step size and
+#: error norm are shared across the stack, so results are reproducible for a fixed
+#: BATCH, ARM_SIZES and seed; changing either moves values at about rtol level.
 BATCH = 20
 #: Accepted fraction of prior draws.
 ACCEPT_FRACTION = 0.05
@@ -48,7 +50,7 @@ CALIBRATION_STATISTICS: dict[str, tuple[str, str, float, float]] = {
         for stat, field in (("median", "value"), ("q1", "lower"), ("q3", "upper"))
     },
 }
-#: Held-out statistics -> (label, observed value) filled from targets.csv at run time.
+#: Held-out label -> (statistic column, target id, field of targets.csv).
 HELD_OUT = {
     "H1 faecal day 1, 10 mg/kg (median)": ("faecal_day1_10_median", "T06", "value"),
     "H1 faecal day 3, 10 mg/kg (median)": ("faecal_day3_10_median", "T08", "value"),
@@ -60,7 +62,8 @@ HELD_OUT = {
 }
 
 
-def _targets() -> pd.DataFrame:
+def targets() -> pd.DataFrame:
+    """Published aggregate targets (data/asuc/targets.csv), indexed by target id."""
     return pd.read_csv(data_root() / "asuc/targets.csv").set_index("target_id")
 
 
@@ -147,7 +150,7 @@ def simulate_populations(
 
 def distance(stats: pd.DataFrame, model_id: str) -> np.ndarray:
     """Normalised distance to the calibration targets (root mean squared, unit = tolerance)."""
-    table = _targets()
+    table = targets()
     terms = []
     for name, (target_id, field, offset, scale) in CALIBRATION_STATISTICS.items():
         if name.startswith("faecal") and model_id not in {"M3", "M4"}:
@@ -188,7 +191,7 @@ def held_out_assessment(frame: pd.DataFrame) -> pd.DataFrame:
     interval of the accepted simulations and the interval is narrower than a
     five-fold range (for correlations: narrower than 0.6 in absolute width).
     """
-    table = _targets()
+    table = targets()
     accepted = frame[frame.accepted]
     rows = []
     for label, (column, target_id, field) in HELD_OUT.items():

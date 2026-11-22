@@ -35,12 +35,10 @@ from inflammappbpk.asuc.experiments.common import (
 from inflammappbpk.asuc.observations import faecal_supernatant
 from inflammappbpk.asuc.truth_models import simulate
 from inflammappbpk.asuc.vpop import (
-    ALBUMIN_MEAN,
-    CRP_MEDIAN,
-    WEIGHT_MEAN,
-    Covariates,
+    HYPERPARAMETERS,
     draw_patients,
     hyperparameter_names,
+    typical_covariates,
 )
 from inflammappbpk.measurement_design import rank_measurements
 
@@ -73,13 +71,8 @@ def measurement_curves(accepted: pd.DataFrame, model_id: str, limit: int = 150) 
     """
     chosen = accepted.sort_values("distance").head(limit).reset_index(drop=True)
     n = len(chosen)
-    hyper = {name: chosen[name].to_numpy() for name in chosen.columns if name in _all_hyper()}
-    covariates = Covariates(
-        weight=np.full(n, WEIGHT_MEAN),
-        female=np.zeros(n, dtype=bool),
-        albumin=np.full(n, ALBUMIN_MEAN),
-        crp=np.full(n, CRP_MEDIAN),
-    )
+    hyper = {name: chosen[name].to_numpy() for name in chosen.columns if name in HYPERPARAMETERS}
+    covariates = typical_covariates(n)
     patients = draw_patients(
         model_id, hyper, covariates, np.random.default_rng(0), variability=False
     )
@@ -108,12 +101,6 @@ def measurement_curves(accepted: pd.DataFrame, model_id: str, limit: int = 150) 
             )
         )
     return pd.concat(rows, ignore_index=True)
-
-
-def _all_hyper() -> set[str]:
-    from inflammappbpk.asuc.vpop import HYPERPARAMETERS
-
-    return set(HYPERPARAMETERS)
 
 
 def rank_additional_measurements(curves: pd.DataFrame) -> pd.DataFrame:

@@ -18,8 +18,9 @@ from inflammappbpk.asuc.estimators import (
     predose_clearance,
     q_readings,
 )
-from inflammappbpk.asuc.parameters import bounds, value
+from inflammappbpk.asuc.parameters import value
 from inflammappbpk.asuc.truth_models import TruthParameters, restrict_to_model, simulate
+from inflammappbpk.asuc.vpop import SALVAGE_DAY, SAMPLE_DAYS
 
 
 @st.cache_data(max_entries=32, show_spinner=False)
@@ -45,9 +46,9 @@ def _simulate(settings):
         s["model"],
     )
     doses = np.array([[s["dose"] * s["weight"], s["salvage"] * s["weight"]]])
-    grid = np.unique(np.r_[np.linspace(0, 7, 141), 1.0, 3.0, 5.0, 7.0])
-    truth = simulate(parameters, [0.0, 4.0], doses, grid)
-    columns = [truth.index(day) for day in (1.0, 3.0, 5.0, 7.0)]
+    grid = np.unique(np.r_[np.linspace(0, 7, 141), SAMPLE_DAYS])
+    truth = simulate(parameters, [0.0, SALVAGE_DAY], doses, grid)
+    columns = [truth.index(day) for day in SAMPLE_DAYS]
     rows = []
     for label, q in q_readings().items():
         config = EstimatorConfig().with_q(q)
@@ -56,9 +57,9 @@ def _simulate(settings):
             if omit:
                 entered[:, 1] = 0.0
             estimates = estimate_windows(
-                [1.0, 3.0, 5.0, 7.0],
+                SAMPLE_DAYS,
                 truth.serum[:, columns],
-                [0.0, 4.0],
+                [0.0, SALVAGE_DAY],
                 entered,
                 s["weight"],
                 s["female"],
@@ -75,7 +76,7 @@ def _simulate(settings):
             )
     oracle = {name: float(v[0]) for name, v in truth.oracle_clearance(0.0, 7.0).items()}
     curve = pd.DataFrame({"day": grid, "serum": truth.serum[0]})
-    samples = pd.DataFrame({"day": [1.0, 3.0, 5.0, 7.0], "serum": truth.serum[0, columns]})
+    samples = pd.DataFrame({"day": SAMPLE_DAYS, "serum": truth.serum[0, columns]})
     return curve, samples, pd.DataFrame(rows), oracle, v1
 
 
@@ -123,11 +124,13 @@ def render_asuc_lab(show_chart):
         )
         dose = st.radio("First dose (mg/kg)", [5.0, 10.0], horizontal=True, key="asuc_dose")
         salvage = st.radio(
-            "Salvage dose on day 4 (mg/kg)", [0.0, 5.0, 10.0], horizontal=True, key="asuc_salvage"
+            f"Salvage dose on day {SALVAGE_DAY:g} (mg/kg)",
+            [0.0, 5.0, 10.0],
+            horizontal=True,
+            key="asuc_salvage",
         )
     qt = rt0 = cl_bleed = k_shed = 0.0
     if model in {"M2", "M3"}:
-        low, high = bounds("ASUC_RT0")
         rt0 = st.select_slider(
             "Colon tissue target (nM), hypothesis",
             [0.46, 5.0, 20.0, 100.0, 300.0],

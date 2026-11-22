@@ -73,6 +73,8 @@ def two_compartment_concentration(
 
     concentration = np.zeros(t.shape)
     for j, start in enumerate(starts):
+        if np.all(t <= start):
+            continue  # every sample precedes this infusion: its exact contribution is 0
         elapsed = np.maximum(t - start, 0.0)
         delivered = np.minimum(elapsed, infusion_duration)
         response = a[:, None] * _rate_term(alpha[:, None], delivered, elapsed) + b[

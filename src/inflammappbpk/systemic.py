@@ -14,7 +14,7 @@ should pass ``method="Radau"``, ``"BDF"`` or ``"LSODA"``.
 from __future__ import annotations
 
 import json
-from collections.abc import Iterable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import asdict, dataclass
 from typing import Any
 
@@ -31,6 +31,8 @@ NEGATIVE_STATE_TOLERANCE = 1e-6
 INTERPOLATION_STEP_CAP = 0.25
 #: Default relative mass-balance tolerance (configs/platform_acceptance.json, numerics).
 MASS_BALANCE_RTOL = 1e-6
+
+RHS = Callable[[float, np.ndarray], np.ndarray]
 
 
 @dataclass(frozen=True)
@@ -185,27 +187,9 @@ def simulate_pk(
     if tissue is not None:
         tissue.validate()
     t, doses, boundaries = _prepare(p, doses, times)
-    y = np.zeros(14)
-    output = np.empty((len(t), 14))
-    written = np.zeros(len(t), dtype=bool)
-    for index, start in enumerate(boundaries):
-        for dose in doses:
-            if dose.route == "sc" and abs(dose.day - start) < 1e-10:
-                y[2] += dose.amount_mg
-                y[5] += dose.amount_mg
-        at_start = np.isclose(t, start, atol=1e-12, rtol=0)
-        output[at_start] = y
-        written[at_start] = True
-        if index == len(boundaries) - 1:
-            break
-        end = boundaries[index + 1]
-        rate = sum(
-            d.amount_mg / d.duration_day
-            for d in doses
-            if d.route == "iv" and d.day <= start < d.day + d.duration_day
-        )
 
-        def rhs(_: float, state: np.ndarray, rate: float = rate) -> np.ndarray:
+    def make_rhs(rate: float) -> RHS:
+        def rhs(_: float, state: np.ndarray) -> np.ndarray:
             central, peripheral, depot = state[:3]
             cp = central / p.central_volume
             cper = peripheral / p.peripheral_volume
@@ -258,11 +242,52 @@ def simulate_pk(
                 ]
             )
 
+        return rhs
+
+    output = _integrate(make_rhs, 14, t, doses, boundaries, method, rtol, atol)
+    return _frame(output, t, p, tissue, balance_rtol)
+
+
+def _integrate(
+    make_rhs: Callable[[float], RHS],
+    size: int,
+    t: np.ndarray,
+    doses: list[Dose],
+    boundaries: list[float],
+    method: str,
+    rtol: float,
+    atol: float,
+) -> np.ndarray:
+    """Integrate segment by segment between boundaries; return checked states at ``t``.
+
+    ``make_rhs(rate)`` gives the right-hand side for a segment with total IV
+    infusion rate ``rate`` (mg/day). States 2 and 5 are the SC depot and the
+    administered amount.
+    """
+    y = np.zeros(size)
+    output = np.empty((len(t), size))
+    written = np.zeros(len(t), dtype=bool)
+    for index, start in enumerate(boundaries):
+        for dose in doses:
+            if dose.route == "sc" and abs(dose.day - start) < 1e-10:
+                y[2] += dose.amount_mg
+                y[5] += dose.amount_mg
+        at_start = np.isclose(t, start, atol=1e-12, rtol=0)
+        output[at_start] = y
+        written[at_start] = True
+        if index == len(boundaries) - 1:
+            break
+        end = boundaries[index + 1]
+        rate = sum(
+            d.amount_mg / d.duration_day
+            for d in doses
+            if d.route == "iv" and d.day <= start < d.day + d.duration_day
+        )
         # The continuous interpolant is only built when a sample falls strictly
         # inside this segment; the step is then capped (see _step_cap).
         inside = (t > start) & (t < end)
         solution = solve_ivp(
-            rhs,
+            make_rhs(rate),
             (start, end),
             y,
             method=method,
@@ -278,7 +303,7 @@ def simulate_pk(
             written[inside] = True
         y = solution.y[:, -1]
     _check_output(output, written)
-    return _frame(output, t, p, tissue, balance_rtol)
+    return output
 
 
 def _step_cap(samples: np.ndarray, start: float, end: float) -> float:
@@ -403,27 +428,9 @@ def simulate_pk_batch(
     k_off = np.array([x.dissociation for x in tissues])
     k_int = np.array([x.internalisation for x in tissues])
     size = 7 + 7 * count
-    y = np.zeros(size)
-    output = np.empty((len(t), size))
-    written = np.zeros(len(t), dtype=bool)
-    for index, start in enumerate(boundaries):
-        for dose in doses:
-            if dose.route == "sc" and abs(dose.day - start) < 1e-10:
-                y[2] += dose.amount_mg
-                y[5] += dose.amount_mg
-        at_start = np.isclose(t, start, atol=1e-12, rtol=0)
-        output[at_start] = y
-        written[at_start] = True
-        if index == len(boundaries) - 1:
-            break
-        end = boundaries[index + 1]
-        rate = sum(
-            d.amount_mg / d.duration_day
-            for d in doses
-            if d.route == "iv" and d.day <= start < d.day + d.duration_day
-        )
 
-        def rhs(_: float, state: np.ndarray, rate: float = rate) -> np.ndarray:
+    def make_rhs(rate: float) -> RHS:
+        def rhs(_: float, state: np.ndarray) -> np.ndarray:
             central, peripheral, depot = state[:3]
             cp = central / p.central_volume
             cper = peripheral / p.peripheral_volume
@@ -457,24 +464,9 @@ def simulate_pk_batch(
             block[6] = bound
             return dy
 
-        inside = (t > start) & (t < end)
-        solution = solve_ivp(
-            rhs,
-            (start, end),
-            y,
-            method=method,
-            rtol=rtol,
-            atol=atol,
-            dense_output=bool(inside.any()),
-            max_step=_step_cap(t[inside], start, end),
-        )
-        if not solution.success:
-            raise RuntimeError(solution.message)
-        if inside.any():
-            output[inside] = solution.sol(t[inside]).T
-            written[inside] = True
-        y = solution.y[:, -1]
-    _check_output(output, written)
+        return rhs
+
+    output = _integrate(make_rhs, size, t, doses, boundaries, method, rtol, atol)
     local_states = output[:, 7:].reshape(len(t), 7, count)
     return [
         _frame(np.hstack([output[:, :7], local_states[:, :, i]]), t, p, tissue, balance_rtol)

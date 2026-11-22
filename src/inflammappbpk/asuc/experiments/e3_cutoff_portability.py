@@ -41,7 +41,7 @@ KAPPA_REFUTED, KAPPA_SUPPORTED = 0.6, 0.8
 
 
 def cohen_kappa(a: np.ndarray, b: np.ndarray) -> float:
-    """Cohen's kappa of two boolean classifications (NaN if either is constant)."""
+    """Cohen's kappa of two boolean classifications (NaN if both are the same constant)."""
     a, b = np.asarray(a, dtype=bool), np.asarray(b, dtype=bool)
     observed = float(np.mean(a == b))
     expected = float(a.mean() * b.mean() + (1 - a.mean()) * (1 - b.mean()))

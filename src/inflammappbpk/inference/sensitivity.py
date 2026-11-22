@@ -71,4 +71,5 @@ def whole_forward(theta):
 
 
 def priority_worker(theta):
+    # Top-level so ProcessPoolExecutor can pickle it.
     return whole_forward([*theta, 0.0, 0.0])

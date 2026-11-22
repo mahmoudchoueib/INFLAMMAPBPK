@@ -115,6 +115,16 @@ class Covariates:
         return int(self.weight.shape[0])
 
 
+def typical_covariates(n: int) -> Covariates:
+    """``n`` identical typical patients: mean weight and albumin, median CRP, male."""
+    return Covariates(
+        weight=np.full(n, WEIGHT_MEAN),
+        female=np.zeros(n, dtype=bool),
+        albumin=np.full(n, ALBUMIN_MEAN),
+        crp=np.full(n, CRP_MEDIAN),
+    )
+
+
 def sample_covariates(n: int, rng: np.random.Generator) -> Covariates:
     """Draw ``n`` virtual patients' covariates from the published cohort summaries."""
 
