@@ -209,3 +209,75 @@ Seeds are fixed and written with every result file together with the git commit,
 configuration hash and package versions (`inflammappbpk.provenance`).
 `python tasks.py asuc` regenerates all results, figures (PNG and SVG) and tables
 under `results/asuc/`.
+
+## E5 addendum (written before E5 was run)
+
+Written on 22 November 2026, after E1–E4 and their write-up were complete and
+**before any E5 simulation was run**. E5 is descriptive: no hypothesis is tested
+and no threshold below is a safety or efficacy threshold.
+
+**Question.** In a virtual ASUC patient who stops infliximab and switches to another
+treatment (for example ciclosporin or another biologic), how much infliximab is
+still present in serum and in colon tissue (free and target-bound) at the switch
+and in the following weeks, and how does that depend on the first dose, the
+salvage dose, true clearance and faecal loss?
+
+**Design.**
+
+- Truth models M3 and M4; the 40 accepted calibration parameter sets closest to
+  the targets (as in E4), with patients drawn per set from the published cohort
+  covariates (`vpop.draw_patients`). The same virtual patients are used in every
+  arm.
+- Arms: first dose 5 or 10 mg/kg on day 0 × salvage dose none, 5 or 10 mg/kg on
+  day 4 (the study's assumed salvage day) = 6 arms. No infliximab after the
+  salvage dose.
+- Switch on day 7 or day 14 after the first infusion (design choices: end of the
+  first week, as in the trial's response assessment, and the scheduled week-2
+  induction dose that the switch replaces). A switch only marks the time from
+  which exposure is reported: the new treatment is **not modelled** and has no
+  effect on infliximab disposition or on the inflammation state.
+- Simulated with `truth_models.simulate` on a daily grid to day 70 (day 14 + 56);
+  noise-free truth (no assay noise).
+
+**Outputs** (per model, arm and switch day; median and central 90% over virtual
+patients):
+
+1. Serum infliximab (total) and colon tissue infliximab, free and target-bound
+   (µg/mL of interstitial volume), at the switch and at +7, +14, +28 and +56 days.
+2. Time from the switch until serum falls below 1, 3 and 5 µg/mL (daily
+   resolution; 0 if already below at the switch; censored at +56 days and the
+   censored share reported).
+3. Share of virtual patients with serum above 1, 3 and 5 µg/mL at the switch.
+4. Dependence on true clearance (oracle total clearance, days 0–7) and on the
+   fraction of the dose lost in faeces by day 7: Spearman correlation with serum
+   at the switch, and median time to < 3 µg/mL in the lowest and highest
+   quartile.
+
+**Reporting levels.** 3 µg/mL is the lower end of the 3–7 µg/mL trough target of
+TAXIT (Vande Casteele 2015, doi:10.1053/j.gastro.2015.02.031, abstract), a
+maintenance-phase target in stable patients, not an ASUC or switch threshold.
+5 µg/mL is **assumed**: it is the level commonly quoted from the AGA guideline
+(Feuerstein 2017, doi:10.1053/j.gastro.2017.07.032), but that value could not be
+verified (abstract not available). 1 µg/mL is **assumed** (a round lower
+reporting level). None of the three is known to predict infection risk or
+interaction with the next treatment.
+
+**What counts as a meaningful finding** (fixed in advance).
+
+- A determinant (first dose, salvage dose: between its levels; true clearance,
+  faecal fraction: lowest vs highest quartile) is called **important** if it
+  changes the median time to < 3 µg/mL by at least 7 days or the median serum
+  level at the switch by at least 1.5-fold; otherwise **minor**.
+- Tissue is called **lagging** serum if the median ratio of free tissue to serum
+  concentration at +28 days differs from that at the switch by at least 1.5-fold.
+- A conclusion is **robust** only if it holds in both M3 and M4.
+- Reported regardless: if more than half of the virtual patients are above
+  3 µg/mL at a day-7 switch in any arm, residual exposure at that switch is
+  called **substantial** for that arm; if fewer than 10% are, **negligible**.
+
+**Caveats fixed in advance.** The models were calibrated to serum and faecal
+data on days 1 and 3 only; everything after day 7 is extrapolation. No anti-drug
+antibodies (which would shorten exposure). In M4 the inflammation state, which
+scales proteolysis and faecal loss, continues to evolve with tissue TNF
+neutralisation by infliximab alone. Synthetic output; not a dosing or switching
+recommendation.

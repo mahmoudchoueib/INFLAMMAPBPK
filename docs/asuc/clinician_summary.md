@@ -42,6 +42,14 @@ days and applied the trial's published calculation.
    bowel.** The published figures fit a loss of anything from 2% to 23% of the
    dose in the first week. A stool concentration without the stool volume says
    little.
+7. *(Added 22 November 2026.)* **Infliximab is still there when a patient is
+   switched.** In simulated patients switched to another treatment on day 7,
+   almost all still had blood levels above 3 µg/mL (typically 30 µg/mL after
+   one 5 mg/kg dose), and levels took about a month to fall below 3 µg/mL,
+   longer after a rescue dose or 10 mg/kg. Simulated patients who remove the
+   drug fast (the top quarter) fell below 3 µg/mL within about 10 days. These are extrapolations: antibodies
+   against the drug and the new treatment were not simulated, and no level here
+   is known to be safe or unsafe for the next treatment.
 
 **What this means for the 0.62 L/day cut-off**
 
